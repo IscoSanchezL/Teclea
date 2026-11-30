@@ -1,7 +1,7 @@
 /**
  * Duelos de teclas con compañeros (solo los que están EN LÍNEA en la sala).
  *   #/duelos  → sala: quién está en línea, retar, responder invitaciones → cuenta regresiva → carrera → resultado
- * "En línea" = tener abierta esta sala (latido cada 30 s). Solo se ven compañeros de la misma clase, con apodo y avatar.
+ * "En línea" = tener abierta esta sala (latido cada minuto). Solo se ven compañeros de la misma clase, con apodo y avatar.
  */
 import { state } from '../../core/state.js';
 import { h } from '../../core/utils.js';
@@ -65,8 +65,13 @@ export async function render() {
   const alCerrarPagina = () => salir(); window.addEventListener('pagehide', alCerrarPagina); aLimpiar(() => window.removeEventListener('pagehide', alCerrarPagina));
 
   /* ───────── escuchar la sala y las invitaciones ───────── */
+  // Diferencia entre la hora del servidor y la de este equipo (se aprende de mi último latido confirmado). Un reloj adelantado o atrasado
+  // no debe hacer que se vean desconectados los demás ni que se borren retos que sí están vigentes.
+  let desfase = 0;
   const recomponerSala = () => {
     const nuevos = new Map();
+    const mio = porClase[clases[0]?.id]?.find((p) => p.id === u.uid);
+    if (mio?.visto) desfase = mio.visto - Date.now();
     for (const [classId, lista] of Object.entries(porClase)) {
       const ref = Math.max(0, ...lista.map((p) => p.visto || 0));     // hora del servidor más reciente (la mía, que acaba de latir)
       for (const p of lista) if (p.id !== u.uid && estaEnLinea(p, ref)) nuevos.set(`${classId}:${p.id}`, { uid: p.id, apodo: p.apodo, avatar: p.avatar, estado: p.estado, classId });
@@ -76,8 +81,9 @@ export async function render() {
   clases.forEach((c) => aLimpiar(D.escucharSala(c.id, (lista) => { porClase[c.id] = lista; recomponerSala(); }, (e) => console.warn('[duelos] sala', e?.code || e))));
   clases.forEach((c) => aLimpiar(D.escucharInvitaciones(u, c.id, (lista) => {
     const ahora = Date.now();
-    invitaciones = lista.filter((d) => invitacionVigente(d, ahora)).map((d) => ({ ...d, classId: c.id }));
-    lista.filter((d) => !invitacionVigente(d, ahora)).forEach((d) => D.borrarDuelo(c.id, d.id));      // invitaciones viejas: se limpian
+    invitaciones = lista.filter((d) => invitacionVigente(d, ahora, desfase)).map((d) => ({ ...d, classId: c.id }));
+    // Solo se limpian las MUY viejas (10 min): una invitación que parece vencida puede ser un reloj desfasado, y borrarla cancelaría el reto del otro
+    lista.filter((d) => d.creadoEn && (ahora + desfase - d.creadoEn) > 10 * 60 * 1000).forEach((d) => D.borrarDuelo(c.id, d.id));
     // Si yo estaba esperando a esa misma persona y me reta a la vez, se acepta la suya
     const cruzada = invitaciones.find((d) => modo === 'espera' && pendiente && d.de === pendiente.a);
     if (cruzada) { D.cancelar(pendiente.classId, pendiente.id).catch(() => {}); pendiente = null; aceptar(cruzada); return; }

@@ -216,7 +216,7 @@ export function escucharColeccion(coleccion, { donde = [] } = {}, alCambiar, alE
         const F = await fb(); if (!activo) return;
         const { query, collection, where, onSnapshot } = F.fs;
         baja = onSnapshot(query(collection(F.db, ...partes(coleccion)), ...donde.map(([c, o, v]) => where(c, o, v))),
-          (s) => { if (activo) alCambiar(s.docs.map((d) => ({ id: d.id, ...normalizar(d.data({ serverTimestamps: 'estimate' })) }))); },
+          (s) => { if (activo) alCambiar(s.docs.map((d) => ({ id: d.id, ...normalizar(d.data({ serverTimestamps: 'previous' })) }))); },   // 'previous': una hora del servidor aún sin confirmar no se inventa con el reloj del equipo
           (e) => { if (activo) alError?.(e); });
       } catch (e) { alError?.(e); }
     } else {
