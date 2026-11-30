@@ -232,7 +232,8 @@ export const ejerciciosDeClase = (docente, clase) => store.consultar('custom_exe
 export const leerEjercicio = (id) => store.leer(`custom_exercises/${id}`);
 
 /** Tareas de las clases del estudiante, con su entrega (si la hay). */
-export async function tareasEstudiante(user) {
+export const tareasEstudiante = (user) => store.memoizar(`tareas:${user.uid}`, 120000, () => leerTareasEstudiante(user));
+async function leerTareasEstudiante(user) {
   const insc = await cargarInscripciones(user.uid);
   const lista = [];
   for (const i of insc) {
@@ -257,13 +258,14 @@ export async function entregarTareas(user, { tipo, refId, resultado, sesionId })
         wpm: Math.min(200, resultado.ppm), precision: Math.min(100, resultado.precision), estado: tarde ? 'tarde' : 'entregada', enviadaEn: store.ahora() }));
       hechas.push(tarea);
     }
+    if (hechas.length) store.olvidar(`tareas:${user.uid}`);
   } catch (e) { console.warn('[tareas]', e?.code || e); }
   return hechas;
 }
 
 /* ═════════════ Ranking positivo y reto de la clase ═════════════ */
-export const rankingDeClase = (classId) => store.consultar(`classes/${classId}/ranking`, {});
-export const aportesDeClase = (classId) => store.consultar(`classes/${classId}/aportes`, {});
+export const rankingDeClase = (classId) => store.memoizar(`ranking:${classId}`, 180000, () => store.consultar(`classes/${classId}/ranking`, {}));
+export const aportesDeClase = (classId) => store.memoizar(`aportes:${classId}`, 180000, () => store.consultar(`classes/${classId}/aportes`, {}));
 
 let cacheCfg = { uid: null, t: 0, v: null };
 /** Mundos que el docente abrió o cerró (unión de todas las clases del estudiante). Con caché de 60 s. */

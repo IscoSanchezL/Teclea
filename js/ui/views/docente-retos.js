@@ -11,7 +11,7 @@ import { podio } from '../reto-podio.js';
 import { confirmar, toast } from '../overlay.js';
 import { segmentado } from '../componentes.js';
 
-const SONDEO_MS = 3000;
+const SONDEO_MS = 8000;
 const NIVELES_POR_GRADO = { 2: [2], 3: [2], 4: [2, 3], 5: [3, 4], 6: [3, 4, 5] };
 const bancos = {};
 const cargarTextos = (lang) => (bancos[lang] ||= fetch(lang === 'en' ? 'data/en/texts.json' : 'data/texts.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }));

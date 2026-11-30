@@ -54,6 +54,22 @@ export async function retoActivoDeAlumno(user) {
   return todos.sort(orden)[0] || null;
 }
 
+/**
+ * El estudiante se entera del reto activo de su clase SIN consultar cada pocos segundos: una escucha de Firestore solo gasta lecturas
+ * cuando algo cambia (antes, el aviso del Inicio consultaba cada 5 s por estudiante: decenas de miles de lecturas por hora).
+ * Devuelve la función para dejar de escuchar.
+ */
+export function escucharRetoActivo(user, alCambiar) {
+  let activo = true; const bajas = [], porClase = {};
+  const emitir = () => { if (activo) alCambiar(Object.values(porClase).flat().sort(orden)[0] || null); };
+  cargarInscripciones(user.uid).then((insc) => {
+    if (!activo) return;
+    for (const i of insc) bajas.push(store.escucharColeccion('challenges', { donde: [['classId', '==', i.classId], ['estado', 'in', ACTIVOS]] },
+      (lista) => { porClase[i.classId] = lista; emitir(); }, () => { /* sin permiso o sin red: simplemente no hay aviso */ }));
+  }).catch(() => {});
+  return () => { activo = false; bajas.forEach((b) => { try { b(); } catch { /* ya cerrado */ } }); };
+}
+
 const base = (user, reto) => ({ challengeId: reto.id, classId: reto.classId, docenteId: reto.docenteId, uid: user.uid, alias: String(user.apodo || user.nombre || '—').slice(0, 40) });
 const rutaEntrada = (user, reto) => `challenge_entries/${reto.id}_${user.uid}`;
 export const miEntrada = (user, reto) => store.leer(rutaEntrada(user, reto));

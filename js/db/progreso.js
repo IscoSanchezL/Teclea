@@ -57,8 +57,8 @@ export async function teclasDebiles(uid, max = 6) {
 /** Resumen de hoy: minutos, mejor PPM, precisión media y nº de sesiones (para el inicio y los retos). */
 export async function resumenHoy(uid) {
   const d = new Date(); d.setHours(0, 0, 0, 0);
-  // Igualdad por día (sin rango) para no exigir índices compuestos en Firestore
-  const ses = await store.consultar('sessions', { donde: [['uid', '==', uid], ['dia', '==', hoyISO()]] });
+  // Igualdad por día (sin rango) para no exigir índices compuestos en Firestore. Memoria de 60 s (se descarta al registrar una actividad).
+  const ses = await store.memoizar(`hoy:${uid}:${hoyISO()}`, 60000, () => store.consultar('sessions', { donde: [['uid', '==', uid], ['dia', '==', hoyISO()]] }));
   const hoy = ses;
   const minutos = hoy.reduce((a, x) => a + (x.duracionSeg || 0), 0) / 60;
   const porTipo = (t) => hoy.filter((x) => x.tipo === t).length;
@@ -101,6 +101,9 @@ function flagsDe(banderas = {}) { const f = Object.fromEntries(Object.entries(ba
 function erroresPorTecla(porTecla) {
   const e = {}; for (const [c, v] of Object.entries(porTecla || {})) if (v.err > 0 && c.trim() && Object.keys(e).length < 60) e[c] = v.err; return e;
 }
+
+const ultimoRanking = new Map();
+const tocaEscribirRanking = (uid, classId) => { const k = `${uid}:${classId}`, ahoraMs = Date.now(); if (ahoraMs - (ultimoRanking.get(k) || 0) < 120000) return false; ultimoRanking.set(k, ahoraMs); return true; };
 
 /**
  * Registra el resultado de una actividad: sesión + (progreso de lección) + XP/monedas/racha + estadísticas de inscripciones.
@@ -168,6 +171,7 @@ export async function registrarActividad({ user, tipo, refId, resultado, leccion
     ops.push({ tipo: 'set', ruta: `lessons_progress/${uid}_${leccion.id}`, datos: nuevoProg });
   }
 
+  store.olvidar(`hoy:${uid}`);
   // ── Perfil: XP, monedas, nivel, racha ──
   const parche = { xp: store.sumar(xpGanado), monedas: store.sumar(monedas), nivel: nivelDespues.nivel };
   if (r.cambio) Object.assign(parche, { racha: r.racha, rachaMax: r.rachaMax, ultimoDia: r.ultimoDia, protectores: r.protectores });
@@ -192,7 +196,9 @@ export async function registrarActividad({ user, tipo, refId, resultado, leccion
     datos['stats.caracteres'] = store.sumar(chars);
     if (s.ppmInicial == null) datos['stats.ppmInicial'] = resultado.ppm;
     ops.push({ tipo: 'update', ruta: `enrollments/${i.id}`, datos });
-    // Ranking positivo (solo apodo y avatar, nunca nombre ni foto) y aporte al reto de la clase
+    // Ranking positivo (solo apodo y avatar, nunca nombre ni foto) y aporte al reto de la clase.
+    // Llevan totales acumulados, así que basta escribirlos cada 2 min por clase (ahorra 2 de ~7 escrituras por actividad).
+    if (!tocaEscribirRanking(uid, i.classId)) continue;
     const mejorNuevo = Math.max(s.mejorWpm || 0, resultado.ppm);
     ops.push({ tipo: 'set', ruta: `classes/${i.classId}/ranking/${uid}`, datos: {
       apodo: String(user.apodo || 'Estudiante').slice(0, 30), avatar: { emoji: user.avatar?.emoji || '🦊', fondo: user.avatar?.fondo || 'violeta' },

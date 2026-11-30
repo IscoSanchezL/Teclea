@@ -18,6 +18,21 @@ import { state } from '../core/state.js';
 import { almacen } from '../core/utils.js';
 
 export const ahora = () => ({ __op: 'ahora' });
+
+/**
+ * Consultas con memoria corta para gastar menos lecturas de Firestore (el plan gratuito da 50.000 al día).
+ * Solo actúa con la nube; en modo demo se consulta siempre en vivo. `olvidar(prefijo)` descarta lo guardado cuando el dato cambia.
+ */
+const memoria = new Map();
+export async function memoizar(clave, ttlMs, consulta) {
+  if (state.modo !== 'firebase') return consulta();
+  const m = memoria.get(clave);
+  if (m && Date.now() - m.t < ttlMs) return m.v;
+  const v = await consulta();
+  memoria.set(clave, { t: Date.now(), v });
+  return v;
+}
+export const olvidar = (prefijo) => { for (const k of [...memoria.keys()]) if (k.startsWith(prefijo)) memoria.delete(k); };
 export const sumar = (n) => ({ __op: 'sumar', n });
 export const unirLista = (...v) => ({ __op: 'union', v });
 const esOp = (v) => v && typeof v === 'object' && typeof v.__op === 'string';

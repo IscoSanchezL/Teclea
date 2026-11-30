@@ -105,7 +105,8 @@ export async function sembrarEjemplo(docente, clase) {
 /** Sesiones de los últimos `dias` días de los estudiantes del docente. Igualdad + "in" (sin índice compuesto). */
 export async function sesionesDocente(docente, dias = 7) {
   const fechas = Array.from({ length: Math.min(30, dias) }, (_, k) => hoyISO(new Date(Date.now() - k * DIA)));
-  const lista = await store.consultar('sessions', { donde: [['docenteId', '==', docente.uid], ['dia', 'in', fechas]] }).catch(() => []);
+  // Memoria de 5 min: es la consulta más grande del panel (todas las sesiones de la semana) y se repetía en cada recarga
+  const lista = await store.memoizar(`sesdoc:${docente.uid}:${dias}`, 300000, () => store.consultar('sessions', { donde: [['docenteId', '==', docente.uid], ['dia', 'in', fechas]] })).catch(() => []);
   return lista.sort((a, b) => (b.creadoEn || 0) - (a.creadoEn || 0));
 }
 
