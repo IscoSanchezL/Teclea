@@ -10,9 +10,11 @@ export const SEG_DUELO = SEG_NIVEL.medio;
 /** Nivel de un duelo ya creado, a partir de su tiempo. */
 export const nivelDeSeg = (seg) => NIVELES.find((n) => SEG_NIVEL[n] === seg) || 'medio';
 export const CUENTA_REGRESIVA = 3;           // 3-2-1
-// Cada latido le llega a TODOS los que tienen la sala abierta (lecturas de Firestore ∝ jugadores²): se espacian para no agotar la cuota
-export const LATIDO_MS = 60 * 1000;          // cada cuánto avisa "sigo aquí" mientras está en la sala
-export const VIGENCIA_LINEA_MS = 150 * 1000; // sin latido en este tiempo = ya no está en línea
+// Cada escritura de presencia le llega a TODOS los que tienen la sala abierta (lecturas de Firestore ∝ jugadores²): con latidos de 30 s y
+// ~125 estudiantes a la vez se superó la cuota gratuita (89 mil lecturas y 15 mil escrituras en una hora). Por eso los latidos son muy espaciados:
+// salir de la sala borra la presencia al instante y una invitación a alguien ausente simplemente caduca a los 60 s.
+export const LATIDO_MS = 5 * 60 * 1000;      // cada cuánto avisa "sigo aquí" mientras está en la sala
+export const VIGENCIA_LINEA_MS = 12 * 60 * 1000; // sin latido en este tiempo = ya no está en línea
 export const VIGENCIA_INVITACION_MS = 60 * 1000;
 export const ESPERA_JUEGO_MS = 150 * 1000;   // en un reto de juego, cuánto se espera al rival que aún juega
 export const GRACIA_MS = 15 * 1000;          // tiempo extra para quien aún no termina cuando el otro ya terminó

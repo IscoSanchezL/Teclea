@@ -17,7 +17,7 @@ import { confirmar, toast } from '../overlay.js';
 import { t, num } from '../../i18n/index.js';
 
 let timer = null, ejercicio = null;
-const SONDEO_MS = 3000;
+const SONDEO_MS = 10000;   // cada consulta trae a toda la clase: con 3 s y 30 estudiantes eran cientos de lecturas por segundo
 
 export async function render({ query }) {
   const u = state.user;

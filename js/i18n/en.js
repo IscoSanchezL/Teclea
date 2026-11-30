@@ -1026,6 +1026,7 @@ export default {
   "duelo.rivalYaJuego": "{n} already finished with {p} points! Beat them.",
   "duelo.puntosVs": "You {a} points · {n} {b} points",
   "duelo.nivelSoloTexto": "Only for the typing race: pick it above to choose short, medium or long.",
+  "duelo.saturado": "The service is overloaded for today. Try again later or tell your teacher.",
   "duelo.retar": "Challenge",
   "duelo.nadie": "Nobody else from your class is in the lobby right now.",
   "duelo.nadieAyuda": "Tell them to open Games → Duels. This screen updates by itself.",

@@ -1,7 +1,7 @@
 /**
  * Duelos de teclas con compañeros (solo los que están EN LÍNEA en la sala).
  *   #/duelos  → sala: quién está en línea, retar, responder invitaciones → cuenta regresiva → carrera → resultado
- * "En línea" = tener abierta esta sala (latido cada minuto). Solo se ven compañeros de la misma clase, con apodo y avatar.
+ * "En línea" = tener abierta esta sala (latido cada 5 minutos). Solo se ven compañeros de la misma clase, con apodo y avatar.
  */
 import { state } from '../../core/state.js';
 import { h } from '../../core/utils.js';
@@ -57,12 +57,19 @@ export async function render() {
   const montar = (...n) => zona.replaceChildren(...n.filter(Boolean));
 
   /* ───────── presencia (latido) ───────── */
-  const publicar = (estado = miEstado) => { miEstado = estado; clases.forEach((c) => D.publicarPresencia(u, c.id, estado).catch((e) => console.warn('[duelos] presencia', e?.code || e))); };
+  const publicar = (estado = miEstado) => { miEstado = estado; ultimaPresencia = Date.now(); clases.forEach((c) => D.publicarPresencia(u, c.id, estado).catch((e) => console.warn('[duelos] presencia', e?.code || e))); };
   publicar('libre');
   const latido = setInterval(() => publicar(), LATIDO_MS); aLimpiar(() => clearInterval(latido));
+  // Al volver a la pestaña después de un rato (el navegador pausa los temporizadores) se reaparece en la sala de inmediato
+  let ultimaPresencia = Date.now();
+  const alVolver = () => { if (document.visibilityState === 'visible' && Date.now() - ultimaPresencia > LATIDO_MS / 2) { ultimaPresencia = Date.now(); publicar(); } };
+  document.addEventListener('visibilitychange', alVolver); aLimpiar(() => document.removeEventListener('visibilitychange', alVolver));
   const salir = () => clases.forEach((c) => D.salirDeSala(u, c.id));
   aLimpiar(salir);
   const alCerrarPagina = () => salir(); window.addEventListener('pagehide', alCerrarPagina); aLimpiar(() => window.removeEventListener('pagehide', alCerrarPagina));
+
+  let avisoSaturado = false;
+  const avisarSaturado = () => { if (avisoSaturado) return; avisoSaturado = true; toast(t('duelo.saturado'), { tipo: 'error', ms: 9000 }); };
 
   /* ───────── escuchar la sala y las invitaciones ───────── */
   // Diferencia entre la hora del servidor y la de este equipo (se aprende de mi último latido confirmado). Un reloj adelantado o atrasado
@@ -78,7 +85,7 @@ export async function render() {
     }
     enLinea = nuevos; if (modo === 'sala') pintarSala();
   };
-  clases.forEach((c) => aLimpiar(D.escucharSala(c.id, (lista) => { porClase[c.id] = lista; recomponerSala(); }, (e) => console.warn('[duelos] sala', e?.code || e))));
+  clases.forEach((c) => aLimpiar(D.escucharSala(c.id, (lista) => { porClase[c.id] = lista; recomponerSala(); }, (e) => { console.warn('[duelos] sala', e?.code || e); if (e?.code === 'resource-exhausted') avisarSaturado(); })));
   clases.forEach((c) => aLimpiar(D.escucharInvitaciones(u, c.id, (lista) => {
     const ahora = Date.now();
     invitaciones = lista.filter((d) => invitacionVigente(d, ahora, desfase)).map((d) => ({ ...d, classId: c.id }));

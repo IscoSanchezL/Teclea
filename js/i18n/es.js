@@ -1026,6 +1026,7 @@ export default {
   "duelo.rivalYaJuego": "¡{n} ya terminó con {p} puntos! Supéralo.",
   "duelo.puntosVs": "Tú {a} puntos · {n} {b} puntos",
   "duelo.nivelSoloTexto": "Solo para la carrera de escritura: elígela arriba para escoger corto, medio o largo.",
+  "duelo.saturado": "El servicio está saturado por hoy. Intenta más tarde o avisa a tu docente.",
   "duelo.retar": "Retar",
   "duelo.nadie": "Nadie más de tu clase está en la sala ahora.",
   "duelo.nadieAyuda": "Avísales que entren a Juegos → Duelos. Esta pantalla se actualiza sola.",
