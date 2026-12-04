@@ -6,7 +6,6 @@
  */
 import { opcionesRapidas } from '../../db/clases.js';
 import { tarjetaRetos } from '../retos-ui.js';
-import { bannerReto } from '../reto-banner.js';
 import { state } from '../../core/state.js';
 import { h, movimientoReducido } from '../../core/utils.js';
 import { navegar } from '../../core/router.js';
@@ -170,9 +169,12 @@ export async function render() {
     : h('section', { 'aria-labelledby': 'titulo-mapa' },
         h('h2', { id: 'titulo-mapa', class: 'titulo-mapa' }, t('inicio.mapa')), mapaZigzag(mundos, indice, estados, progreso));
 
-  banner?.destruir(); banner = bannerReto();
+  // El aviso de reto en vivo es opcional: se carga aparte para que, si falla, el Inicio igual se vea
+  banner?.destruir(); banner = null;
+  const ranura = h('div', { class: 'rv-banner-slot' });
+  import('../reto-banner.js').then((m) => { const b = m.bannerReto(); banner = b; ranura.replaceWith(b.el); }).catch((e) => console.warn('[inicio] aviso de reto no disponible', e?.message || e));
   return h('div', { class: `inicio inicio--${estilo}` },
-    banner.el,
+    ranura,
     hero,
     estadisticas(u, meta, hoy),
     h('div', { class: 'inicio__cuerpo' },

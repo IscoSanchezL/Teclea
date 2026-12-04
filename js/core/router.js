@@ -100,7 +100,8 @@ async function resolver() {
     nodo = h('section', { class: 'estado-error card' },
       h('h1', {}, t('router.error.titulo')),
       h('p', {}, t(saturado ? 'router.error.cuota' : 'router.error.texto')),
-      e?.code ? h('small', { class: 'suave' }, String(e.code).slice(0, 40)) : null,
+      // detalle técnico pequeño: permite saber la causa real desde una captura de pantalla
+      h('small', { class: 'suave', style: { display: 'block', marginBottom: '.75rem', wordBreak: 'break-word', opacity: .7 } }, `${ruta.path} · ${String(e?.code || e?.message || e).slice(0, 90)}`),
       h('button', { class: 'btn btn--primary', onclick: async () => { try { (await import('./version.js')).forzarActualizacion(); } catch { location.reload(); } } }, t('router.error.reintentar')));
     mod = null;
   }
