@@ -57,11 +57,11 @@ export async function render() {
   const montar = (...n) => zona.replaceChildren(...n.filter(Boolean));
 
   /* ───────── presencia (latido) ───────── */
+  let ultimaPresencia = Date.now();   // (se declara ANTES de publicar: la primera llamada ocurre justo debajo)
   const publicar = (estado = miEstado) => { miEstado = estado; ultimaPresencia = Date.now(); clases.forEach((c) => D.publicarPresencia(u, c.id, estado).catch((e) => console.warn('[duelos] presencia', e?.code || e))); };
   publicar('libre');
   const latido = setInterval(() => publicar(), LATIDO_MS); aLimpiar(() => clearInterval(latido));
   // Al volver a la pestaña después de un rato (el navegador pausa los temporizadores) se reaparece en la sala de inmediato
-  let ultimaPresencia = Date.now();
   const alVolver = () => { if (document.visibilityState === 'visible' && Date.now() - ultimaPresencia > LATIDO_MS / 2) { ultimaPresencia = Date.now(); publicar(); } };
   document.addEventListener('visibilitychange', alVolver); aLimpiar(() => document.removeEventListener('visibilitychange', alVolver));
   const salir = () => clases.forEach((c) => D.salirDeSala(u, c.id));
