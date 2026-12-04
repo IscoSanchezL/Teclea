@@ -95,9 +95,12 @@ async function resolver() {
     nodo = await mod.render({ path, query, ruta });
   } catch (e) {
     console.error('[router] error cargando vista', e);
+    // Si Firestore se quedó sin cuota del día, se dice (antes siempre decía "revisa tu conexión" y nadie sabía la causa)
+    const saturado = e?.code === 'resource-exhausted' || /quota|resource-exhausted/i.test(String(e?.message || ''));
     nodo = h('section', { class: 'estado-error card' },
       h('h1', {}, t('router.error.titulo')),
-      h('p', {}, t('router.error.texto')),
+      h('p', {}, t(saturado ? 'router.error.cuota' : 'router.error.texto')),
+      e?.code ? h('small', { class: 'suave' }, String(e.code).slice(0, 40)) : null,
       h('button', { class: 'btn btn--primary', onclick: async () => { try { (await import('./version.js')).forzarActualizacion(); } catch { location.reload(); } } }, t('router.error.reintentar')));
     mod = null;
   }

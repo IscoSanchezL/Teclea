@@ -35,6 +35,7 @@ export default {
   "ruta.nf": "No encontrada",
   "router.soloStaff": "Esa zona es solo para docentes o administración.",
   "router.error.titulo": "Ups, algo no cargó",
+  "router.error.cuota": "El servicio está saturado por hoy. Avisa a tu docente e inténtalo más tarde.",
   "router.error.texto": "Revisa tu conexión e inténtalo otra vez.",
   "router.error.reintentar": "Reintentar",
   "rol.docente": "Docente",

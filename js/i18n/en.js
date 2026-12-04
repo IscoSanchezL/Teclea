@@ -35,6 +35,7 @@ export default {
   "ruta.nf": "Not found",
   "router.soloStaff": "That area is only for teachers or administrators.",
   "router.error.titulo": "Oops, something did not load",
+  "router.error.cuota": "The service is overloaded for today. Tell your teacher and try again later.",
   "router.error.texto": "Check your connection and try again.",
   "router.error.reintentar": "Try again",
   "rol.docente": "Teacher",
