@@ -7,7 +7,9 @@
  *   actualizar(ruta, parche)         (admite claves con punto: 'stats.xp')
  *   agregar(coleccion, datos)        → id
  *   borrar(ruta)
- *   consultar(coleccion, {donde:[[campo,op,valor]], orden:[campo,'asc'|'desc'], limite})
+ *   consultar(coleccion, {donde:[[campo,op,valor]], orden:[campo,'asc'|'desc'], limite, cacheMs})
+ *   leer(ruta, {cacheMs})            cacheMs (opcional, solo Firestore): reutiliza el resultado ese tiempo y evita lecturas repetidas.
+ *                                    Se invalida solo al escribir en esa colección desde este navegador. Firestore cobra 1 lectura por documento.
  *   lote([{tipo:'set'|'update'|'delete', ruta, datos, fusionar}])
  *   escucharColeccion(col, {donde}, cb, alError) / escucharDoc(ruta, cb, alError)  → función para dejar de escuchar
  *
@@ -138,6 +140,39 @@ const local = {
   },
 };
 
+/* ═════════════ Caché de lecturas (solo Firestore: el modo demo es local y no cuesta nada) ═════════════ */
+const memo = new Map();      // clave → { t, v }
+const enVuelo = new Map();   // clave → promesa (la misma consulta pedida a la vez = una sola lectura)
+const clavesDe = new Map();  // colección → Set de claves (para invalidar al escribir en ella)
+const version = new Map();   // colección → n.º de invalidaciones (una lectura que empezó antes de una escritura no se guarda)
+const copia = (v) => (v == null ? v : typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
+const colDe = (ruta) => partes(ruta).slice(0, -1).join('/');
+
+function memorizar(col, clave, ms, cargar) {
+  if (!(ms > 0)) return cargar();
+  const k = `${state.user?.uid || '-'}|${clave}`;   // por usuario: en un equipo compartido un alumno nunca ve la caché de otro
+  const hit = memo.get(k);
+  if (hit && Date.now() - hit.t < ms) return Promise.resolve(copia(hit.v));
+  if (enVuelo.has(k)) return enVuelo.get(k).then(copia);
+  const v0 = version.get(col) || 0;
+  const p = cargar().then((v) => {
+    if ((version.get(col) || 0) === v0) { memo.set(k, { t: Date.now(), v }); if (!clavesDe.has(col)) clavesDe.set(col, new Set()); clavesDe.get(col).add(k); }
+    return v;
+  }).finally(() => enVuelo.delete(k));
+  enVuelo.set(k, p);
+  return p.then(copia);
+}
+/** Olvida lo guardado de una colección (se llama solo al escribir en ella). */
+export function invalidar(col) {
+  version.set(col, (version.get(col) || 0) + 1);
+  for (const k of clavesDe.get(col) || []) memo.delete(k);
+  clavesDe.delete(col);
+}
+/** Vacía toda la caché (al cerrar sesión). */
+export function limpiarCache() { memo.clear(); enVuelo.clear(); clavesDe.clear(); }
+/** Escribe e invalida la caché de esa colección antes y después (una lectura intermedia no puede dejar datos viejos). */
+const escribiendo = (col, promesa) => { invalidar(col); return Promise.resolve(promesa).finally(() => invalidar(col)); };
+
 /* ═════════════ Backend Firestore ═════════════ */
 function aFirestore(F, v) {
   if (esOp(v)) {
@@ -152,33 +187,37 @@ function aFirestore(F, v) {
 const refDoc = (F, ruta) => F.fs.doc(F.db, ...partes(ruta));
 
 const nube = {
-  async leer(ruta) {
-    const F = await fb();
-    const s = await F.fs.getDoc(refDoc(F, ruta));
-    return s.exists() ? { id: s.id, ...normalizar(s.data()) } : null;
+  async leer(ruta, { cacheMs = 0 } = {}) {
+    return memorizar(colDe(ruta), `d:${ruta}`, cacheMs, async () => {
+      const F = await fb();
+      const s = await F.fs.getDoc(refDoc(F, ruta));
+      return s.exists() ? { id: s.id, ...normalizar(s.data()) } : null;
+    });
   },
   async escribir(ruta, datos, { fusionar = false } = {}) {
     const F = await fb();
-    return F.fs.setDoc(refDoc(F, ruta), aFirestore(F, datos), fusionar ? { merge: true } : {});
+    return escribiendo(colDe(ruta), F.fs.setDoc(refDoc(F, ruta), aFirestore(F, datos), fusionar ? { merge: true } : {}));
   },
   async actualizar(ruta, parche) {
     const F = await fb();
-    return F.fs.updateDoc(refDoc(F, ruta), aFirestore(F, parche));
+    return escribiendo(colDe(ruta), F.fs.updateDoc(refDoc(F, ruta), aFirestore(F, parche)));
   },
-  async borrar(ruta) { const F = await fb(); return F.fs.deleteDoc(refDoc(F, ruta)); },
+  async borrar(ruta) { const F = await fb(); return escribiendo(colDe(ruta), F.fs.deleteDoc(refDoc(F, ruta))); },
   async agregar(coleccion, datos) {
     const F = await fb();
-    const r = await F.fs.addDoc(F.fs.collection(F.db, ...partes(coleccion)), aFirestore(F, datos));
+    const r = await escribiendo(coleccion, F.fs.addDoc(F.fs.collection(F.db, ...partes(coleccion)), aFirestore(F, datos)));
     return r.id;
   },
-  async consultar(coleccion, { donde = [], orden = null, limite = 0 } = {}) {
-    const F = await fb();
-    const { query, collection, where, orderBy, limit, getDocs } = F.fs;
-    const rest = [...donde.map(([c, o, v]) => where(c, o, v))];
-    if (orden) rest.push(orderBy(orden[0], orden[1] || 'asc'));
-    if (limite) rest.push(limit(limite));
-    const s = await getDocs(query(collection(F.db, ...partes(coleccion)), ...rest));
-    return s.docs.map((d) => ({ id: d.id, ...normalizar(d.data()) }));
+  async consultar(coleccion, { donde = [], orden = null, limite = 0, cacheMs = 0 } = {}) {
+    return memorizar(coleccion, `q:${coleccion}:${JSON.stringify([donde, orden, limite])}`, cacheMs, async () => {
+      const F = await fb();
+      const { query, collection, where, orderBy, limit, getDocs } = F.fs;
+      const rest = [...donde.map(([c, o, v]) => where(c, o, v))];
+      if (orden) rest.push(orderBy(orden[0], orden[1] || 'asc'));
+      if (limite) rest.push(limit(limite));
+      const s = await getDocs(query(collection(F.db, ...partes(coleccion)), ...rest));
+      return s.docs.map((d) => ({ id: d.id, ...normalizar(d.data()) }));
+    });
   },
   async lote(ops) {
     const F = await fb();
@@ -189,7 +228,9 @@ const nube = {
       else if (o.tipo === 'update') b.update(r, aFirestore(F, o.datos));
       else b.set(r, aFirestore(F, o.datos), o.fusionar ? { merge: true } : {});
     }
-    return b.commit();
+    const cols = [...new Set(ops.map((o) => colDe(o.ruta)))];
+    cols.forEach(invalidar);
+    return Promise.resolve(b.commit()).finally(() => cols.forEach(invalidar));
   },
 };
 

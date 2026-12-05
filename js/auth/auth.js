@@ -150,6 +150,7 @@ export async function cerrarSesion(motivo = 'manual') {
   try { sessionStorage.setItem('teclea:saliendo', '1'); } catch { /* sin almacenamiento */ }
   if (motivo !== 'manual') marcarSalida(motivo);
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('teclea.perfil.')) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }
+  import('../db/store.js').then((m) => m.limpiarCache()).catch(() => {});
   if (state.modo === 'demo') {
     demo.borrar();
     setState({ user: null });

@@ -43,9 +43,11 @@ export function progresoReto(reto, hoy) {
 }
 export const retoCumplido = (reto, hoy) => progresoReto(reto, hoy) >= reto.meta;
 
+/** Retos de HOY ya reclamados. Antes se leía todo el historial del alumno (creciendo cada día); ahora solo los 3 de hoy (≤ 3 lecturas). */
 export async function retosReclamados(uid, fecha = hoyISO()) {
-  const docs = await store.consultar('challenge_progress', { donde: [['uid', '==', uid]] });
-  return new Set(docs.filter((d) => String(d.retoId).startsWith(fecha) && d.completado).map((d) => d.retoId));
+  const ids = [1, 2, 3].map((i) => `${fecha}-${i}`);
+  const docs = await store.consultar('challenge_progress', { donde: [['uid', '==', uid], ['retoId', 'in', ids]], cacheMs: 10 * 60000 });
+  return new Set(docs.filter((d) => ids.includes(d.retoId) && d.completado).map((d) => d.retoId));
 }
 
 /** Reclama la recompensa (XP + monedas). Devuelve {xp, monedas, usuario}. */

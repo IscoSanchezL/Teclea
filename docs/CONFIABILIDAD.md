@@ -33,6 +33,24 @@ Cuentas de la cuota gratuita (plan **Spark**, límites diarios de Firestore: 50 
 | Panel docente (30 inscripciones, 10 cargas) | 1 lectura por estudiante | 300 |
 | Colegio de 300 estudiantes | 10× lo anterior | 24 000 escrituras → **supera Spark** |
 
+**Lecturas (tope de 50 000/día): dónde se gastaban y qué se cambió.** Firestore cobra 1 lectura por documento devuelto (mínimo 1 por consulta, aunque no devuelva nada).
+La caché local del SDK **no** evita estas lecturas: `getDoc`/`getDocs` siempre consultan al servidor si hay red. Los números son estimaciones por cálculo, no mediciones.
+
+| Dónde | Antes | Ahora |
+|---|---|---|
+| Aviso de reto en el Inicio del estudiante | una consulta cada 5 s por clase ≈ 720 lecturas/hora por alumno con el Inicio abierto | una escucha (`onSnapshot`): se cobra al abrir y cuando el docente crea, inicia o cierra un reto |
+| Reto en vivo, vista del estudiante | reto + todas las entradas cada 3 s ≈ (1 + N) × 20 por minuto; con 30 alumnos ≈ 620 lecturas/min **por alumno** | escucha del reto y de las entradas: lectura inicial y luego solo lo que cambia |
+| Reto en vivo, panel del docente | retos de la clase + entradas cada 3 s | los retos se leen al abrir y tras cada acción; las entradas del reto activo se siguen con una escucha |
+| Retos diarios reclamados | todo el historial del alumno (crece cada día) | solo los 3 retos de hoy (≤ 3 lecturas) y en caché 10 min |
+| Resumen de hoy, tareas, ranking, clases del alumno | cada visita a Inicio/Clases/Logros repetía la consulta | caché de 1–5 min, que se borra sola al escribir en esa colección |
+| Panel y lista de estudiantes del docente | cada cambio de pestaña releía clases, inscripciones y sesiones de 7 días (cientos de documentos) | caché de 3 min |
+| Reconciliación del historial (hasta 500 sesiones) | en cada sesión del navegador | una vez por semana y dispositivo (al unirse a una clase se fuerza) |
+
+Cómo funciona la caché (`js/db/store.js`): se activa por consulta con `cacheMs`; es **por usuario** (en un equipo compartido un alumno nunca ve lo de otro),
+se borra al cerrar sesión y al escribir en la misma colección desde ese navegador, y junta consultas idénticas hechas a la vez en una sola.
+Consecuencia a tener en cuenta: lo que cambian *otras* personas (p. ej. una tarea nueva del docente) puede tardar hasta el tiempo de caché en verse (1–5 min; 3 min en el panel docente).
+Prueba: `node tests/lecturas.test.mjs` (Firestore falso que cuenta lecturas; no requiere emulador).
+
 - **Hasta ~100 estudiantes activos el mismo día** cabe en Spark. Para 11 grupos de 25 (≈ 275) pasa a **Blaze** (pago por uso) con tope de presupuesto: el costo
   esperado es de centavos al día (las primeras 20 000 escrituras/día siguen siendo gratis también en Blaze).
 - **Sin cuellos de botella por documento:** cada estudiante escribe solo sus propios documentos (el límite sostenido de ~1 escritura por

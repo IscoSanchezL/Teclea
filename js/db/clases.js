@@ -35,7 +35,7 @@ export async function crearClase(docente, { nombre, grado, grupo = '', color = C
   return { id, docenteId: docente.uid, nombre, grado, grupo, color, codigo, config: { ...CONFIG_CLASE }, activa: true };
 }
 
-export const listarClases = (docente) => store.consultar('classes', { donde: [['docenteId', '==', docente.uid]] });
+export const listarClases = (docente) => store.consultar('classes', { donde: [['docenteId', '==', docente.uid]], cacheMs: 3 * 60000 });
 
 export async function actualizarClase(clase, parche) {
   const completo = { ...clase, ...parche };
@@ -65,7 +65,7 @@ export async function eliminarClase(clase, inscripciones = []) {
 }
 
 /* ═════════════ Inscripciones ═════════════ */
-export const inscripcionesDocente = (docente) => store.consultar('enrollments', { donde: [['docenteId', '==', docente.uid]] });
+export const inscripcionesDocente = (docente) => store.consultar('enrollments', { donde: [['docenteId', '==', docente.uid]], cacheMs: 3 * 60000 });
 
 const statsVacias = () => ({ xp: 0, sesiones: 0, minutos: 0, mejorWpm: 0, precisionProm: 0, medallas: 0, lecciones: 0, caracteres: 0 });
 
@@ -97,7 +97,7 @@ export async function salirDeClase(inscripcion) {
 /** Clases del estudiante: inscripción + datos de la clase. */
 export async function misClases(user) {
   const insc = await cargarInscripciones(user.uid);
-  return Promise.all(insc.map(async (i) => ({ insc: i, clase: await store.leer(`classes/${i.classId}`).catch(() => null) })));
+  return Promise.all(insc.map(async (i) => ({ insc: i, clase: await store.leer(`classes/${i.classId}`, { cacheMs: 60000 }).catch(() => null) })));
 }
 
 export const actualizarInscripcion = (insc, parche) => store.esperarMax(store.actualizar(`enrollments/${insc.id}`, parche));
@@ -237,8 +237,8 @@ export async function tareasEstudiante(user) {
   const lista = [];
   for (const i of insc) {
     const [ts, subs] = await Promise.all([
-      store.consultar('assignments', { donde: [['classId', '==', i.classId]] }).catch(() => []),
-      store.consultar('submissions', { donde: [['uid', '==', user.uid], ['classId', '==', i.classId]] }).catch(() => []),
+      store.consultar('assignments', { donde: [['classId', '==', i.classId]], cacheMs: 2 * 60000 }).catch(() => []),
+      store.consultar('submissions', { donde: [['uid', '==', user.uid], ['classId', '==', i.classId]], cacheMs: 2 * 60000 }).catch(() => []),
     ]);
     for (const t of ts.filter((x) => x.activa !== false)) lista.push({ tarea: t, entrega: subs.find((s) => s.assignmentId === t.id) || null, classId: i.classId });
   }
@@ -262,8 +262,8 @@ export async function entregarTareas(user, { tipo, refId, resultado, sesionId })
 }
 
 /* ═════════════ Ranking positivo y reto de la clase ═════════════ */
-export const rankingDeClase = (classId) => store.consultar(`classes/${classId}/ranking`, {});
-export const aportesDeClase = (classId) => store.consultar(`classes/${classId}/aportes`, {});
+export const rankingDeClase = (classId) => store.consultar(`classes/${classId}/ranking`, { cacheMs: 5 * 60000 });
+export const aportesDeClase = (classId) => store.consultar(`classes/${classId}/aportes`, { cacheMs: 5 * 60000 });
 
 let cacheCfg = { uid: null, t: 0, v: null };
 /** Mundos que el docente abrió o cerró (unión de todas las clases del estudiante). Con caché de 60 s. */

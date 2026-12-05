@@ -1,6 +1,6 @@
 /**
  * Retos en vivo (parejas / final): colecciones `challenges` y `challenge_entries`. Sin DOM.
- * El docente crea y controla el reto; los estudiantes de la clase lo consultan cada pocos segundos.
+ * El docente crea y controla el reto; los estudiantes de la clase lo siguen en vivo (escucha, no consultas repetidas).
  */
 import * as store from './store.js';
 import { nuevoId, cargarInscripciones } from './progreso.js';
@@ -39,7 +39,17 @@ export async function iniciarReto(reto, jugadoresUids = []) {
 export const cerrarReto = (reto) => actualizarReto(reto.id, { estado: 'cerrado', cerradoEn: store.ahora() });
 
 // classId y docenteId acompañan al filtro porque las reglas de Firestore los exigen para poder listar (docente o compañero de la clase).
-export const entradas = (reto) => store.consultar('challenge_entries', { donde: [['challengeId', '==', reto.id], ['classId', '==', reto.classId], ['docenteId', '==', reto.docenteId]] });
+const filtroEntradas = (reto) => [['challengeId', '==', reto.id], ['classId', '==', reto.classId], ['docenteId', '==', reto.docenteId]];
+export const entradas = (reto) => store.consultar('challenge_entries', { donde: filtroEntradas(reto) });
+
+/* ═════════════ Escucha en vivo ═════════════
+ * Firestore cobra 1 lectura por documento en cada consulta. Consultar cada 3–5 s (como se hacía) multiplicaba las lecturas por
+ * alumno y por minuto; con onSnapshot solo se cobra lo que cambia. En modo demo se revisa el almacenamiento local (gratis). */
+export const escucharReto = (id, alCambiar, alError) => store.escucharDoc(`challenges/${id}`, alCambiar, alError);
+export const escucharEntradas = (reto, alCambiar, alError) => store.escucharColeccion('challenge_entries', { donde: filtroEntradas(reto) }, alCambiar, alError);
+export const escucharRetosActivos = (classId, alCambiar, alError) => store.escucharColeccion('challenges', { donde: [['classId', '==', classId], ['estado', 'in', ACTIVOS]] }, alCambiar, alError);
+/** El reto más reciente de una lista. */
+export const masReciente = (lista) => [...lista].sort(orden)[0] || null;
 export const quitarMensaje = (entrada) => store.esperarMax(store.borrar(`challenge_entries/${entrada.id}`));
 
 /* ═════════════ Estudiante ═════════════ */

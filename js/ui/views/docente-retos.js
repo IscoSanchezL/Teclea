@@ -1,6 +1,6 @@
 /**
  * Pestaña "Retos en vivo" del panel docente: crear, controlar y proyectar el podio de los dos retos
- * (por parejas y final entre compañeros). Se actualiza sola cada pocos segundos mientras hay un reto activo.
+ * (por parejas y final entre compañeros). Se actualiza sola en vivo (escucha de Firestore) mientras hay un reto activo.
  */
 import { h } from '../../core/utils.js';
 import { t, idioma } from '../../i18n/index.js';
@@ -11,7 +11,6 @@ import { podio } from '../reto-podio.js';
 import { confirmar, toast } from '../overlay.js';
 import { segmentado } from '../componentes.js';
 
-const SONDEO_MS = 3000;
 const NIVELES_POR_GRADO = { 2: [2], 3: [2], 4: [2, 3], 5: [3, 4], 6: [3, 4, 5] };
 const bancos = {};
 const cargarTextos = (lang) => (bancos[lang] ||= fetch(lang === 'en' ? 'data/en/texts.json' : 'data/texts.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }));
@@ -22,9 +21,9 @@ const cargarTextos = (lang) => (bancos[lang] ||= fetch(lang === 'en' ? 'data/en/
  */
 export function vistaRetos({ docente, clases, inscs, claseId, alElegirClase }) {
   const el = h('section', { class: 'rv rv--doc pila' });
-  let timer = null, vivo = true;
+  let vivo = true, baja = null, entsDe = null, entsVivas = null, entsPrimera = null, ultRetos = [];
   const clase = clases.find((c) => c.id === claseId) || clases[0];
-  const detener = () => { clearInterval(timer); timer = null; };
+  const detener = () => { try { baja?.(); } catch { /* ya cerrado */ } baja = null; entsDe = null; entsVivas = null; entsPrimera = null; };
 
   if (!clase) { el.append(h('div', { class: 'panel vacio' }, h('p', { class: 'suave' }, t('rv.d.sinClases')))); return { el, destruir: detener }; }
   const alumnos = inscs.filter((i) => i.classId === clase.id).map((i) => ({ uid: i.uid, alias: i.alias }));
@@ -116,20 +115,41 @@ export function vistaRetos({ docente, clases, inscs, claseId, alElegirClase }) {
     abrirCapa({ titulo: `${t('rv.p.titulo')} · ${t(`rv.${r.tipo}.nombre`)}`, tipo: 'dialogo', contenido: podio({ filas: r.tipo === 'parejas' ? rankingParejas(r.parejas || [], ents) : rankingIndividual(ents), tipo: r.tipo }) });
   }
 
-  /* ═════════ Pintado y sondeo ═════════ */
+  /* ═════════ Pintado en vivo ═════════ */
+  // Antes: cada 3 s se releían los retos de la clase y todas sus entradas (≈ 40 lecturas por consulta). Ahora hay UNA escucha de las
+  // entradas del reto activo (solo se cobra lo que cambia) y los retos se leen al abrir y después de cada acción del docente.
   let firmaPrevia = '';
-  async function pintar(solo = false) {
-    if (!vivo) return;
-    const retos = await R.retosDeClase(docente, clase).catch(() => []);
-    const activo = retos.find((r) => R.ACTIVOS.includes(r.estado));
-    const ents = activo ? await R.entradas(activo).catch(() => []) : [];
+  const pintarCon = (retos, activo, ents, solo) => {
     const firma = JSON.stringify([activo?.id, activo?.estado, ents.map((e) => [e.uid, e.mensaje, e.puntos, e.terminado]), retos.length]);
     if (solo && firma === firmaPrevia) return;
     firmaPrevia = firma;
-    if (!vivo) return;
     el.replaceChildren(...[cabecera(), activo ? panelActivo(activo, ents) : (alumnos.length < 2 ? h('p', { class: 'aviso', role: 'note' }, t('rv.d.pocos')) : null), activo ? null : tarjetasCrear(), historial(retos.filter((r) => r.estado === 'cerrado'))].filter(Boolean));
-    detener();
-    if (activo) timer = setInterval(() => pintar(true), SONDEO_MS);
+  };
+  /** Entradas del reto activo: la primera instantánea de la escucha (o una lectura única si la escucha falla o tarda). */
+  async function entradasDe(activo) {
+    if (entsDe !== activo.id) {
+      detener();
+      entsDe = activo.id;
+      entsPrimera = new Promise((res) => {
+        baja = R.escucharEntradas(activo, (lista) => {
+          const primera = entsVivas === null;
+          entsVivas = lista; res(lista);
+          if (!primera && vivo) pintarCon(ultRetos, ultRetos.find((r) => r.id === entsDe) || activo, lista, true);
+        }, (e) => { console.warn('[retos] en vivo', e?.code || e); res(null); });
+      });
+    }
+    const v = await Promise.race([entsPrimera, new Promise((r) => setTimeout(() => r(null), 6000))]);
+    return v || entsVivas || (await R.entradas(activo).catch(() => []));
+  }
+  async function pintar(solo = false) {
+    if (!vivo) return;
+    const retos = await R.retosDeClase(docente, clase).catch(() => []);
+    ultRetos = retos;
+    const activo = retos.find((r) => R.ACTIVOS.includes(r.estado));
+    if (!activo) detener();
+    const ents = activo ? await entradasDe(activo) : [];
+    if (!vivo) return;
+    pintarCon(retos, activo, ents, solo);
   }
   pintar();
   return { el, destruir: () => { vivo = false; detener(); } };

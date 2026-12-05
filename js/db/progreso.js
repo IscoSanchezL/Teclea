@@ -58,7 +58,7 @@ export async function teclasDebiles(uid, max = 6) {
 export async function resumenHoy(uid) {
   const d = new Date(); d.setHours(0, 0, 0, 0);
   // Igualdad por día (sin rango) para no exigir índices compuestos en Firestore
-  const ses = await store.consultar('sessions', { donde: [['uid', '==', uid], ['dia', '==', hoyISO()]] });
+  const ses = await store.consultar('sessions', { donde: [['uid', '==', uid], ['dia', '==', hoyISO()]], cacheMs: 5 * 60000 });
   const hoy = ses;
   const minutos = hoy.reduce((a, x) => a + (x.duracionSeg || 0), 0) / 60;
   const porTipo = (t) => hoy.filter((x) => x.tipo === t).length;
@@ -238,6 +238,7 @@ export async function otorgarInsignia(uid, badgeId) {
   return true;
 }
 
+const REVISION_MS = 7 * 24 * 3600 * 1000;
 export const _reiniciarCache = () => reiniciarCache(null);
 export { hoyISO };
 
@@ -249,7 +250,8 @@ export { hoyISO };
 export async function reconciliarInscripciones(user, { forzar = false } = {}) {
   if (!user || user.rol !== 'estudiante') return 0;
   const marca = `teclea:reconc:${user.uid}`;
-  try { if (!forzar && sessionStorage.getItem(marca)) return 0; } catch { /* sin almacenamiento */ }
+  // Lee hasta 500 sesiones: basta una vez por semana y dispositivo (al unirse a una clase se fuerza). Antes se repetía en cada sesión del navegador.
+  try { if (!forzar && Date.now() - Number(localStorage.getItem(marca) || 0) < REVISION_MS) return 0; } catch { /* sin almacenamiento */ }
   const insc = await cargarInscripciones(user.uid);
   if (!insc.length) return 0;
   const ses = await store.consultar('sessions', { donde: [['uid', '==', user.uid]], limite: 500 });
@@ -295,6 +297,6 @@ export async function reconciliarInscripciones(user, { forzar = false } = {}) {
   }
   for (let k = 0; k < ops.length; k += 100) await store.esperarMax(store.lote(ops.slice(k, k + 100)));
   if (cambios) reiniciarCache(user.uid);
-  try { sessionStorage.setItem(marca, '1'); } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(marca, String(Date.now())); } catch { /* sin almacenamiento */ }
   return cambios;
 }

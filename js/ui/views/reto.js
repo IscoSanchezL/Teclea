@@ -16,8 +16,7 @@ import { podio } from '../reto-podio.js';
 import { confirmar, toast } from '../overlay.js';
 import { t, num } from '../../i18n/index.js';
 
-let timer = null, ejercicio = null;
-const SONDEO_MS = 3000;
+let bajas = [], ejercicio = null;
 
 export async function render({ query }) {
   const u = state.user;
@@ -130,11 +129,25 @@ export async function render({ query }) {
     montar(titulo(), cuerpo);
   }
 
-  await cargar(); pintar(true);
-  clearInterval(timer);
-  timer = setInterval(async () => { if (enJuego) return; await cargar(); pintar(); }, SONDEO_MS);
+  // En vivo con onSnapshot (antes: leer el reto y todas las entradas cada 3 s = ~600 lecturas/min por alumno en una clase de 30).
+  // La primera instantánea sirve de carga inicial; después solo se cobra lo que cambia: el docente inicia o cierra el reto,
+  // o un compañero termina. Si la escucha falla, se cae a una lectura única.
+  bajar();
+  let listo = 0, fallo = false;
+  await new Promise((res) => {
+    const una = (ok) => { if (!ok) fallo = true; if (++listo >= 2) res(); };
+    let r1 = false, r2 = false;
+    bajas = [
+      R.escucharReto(reto.id, (d) => { if (d) reto = d; if (!r1) { r1 = true; una(true); } else pintar(); }, (e) => { console.warn('[reto] en vivo', e?.code || e); if (!r1) { r1 = true; una(false); } }),
+      R.escucharEntradas(reto, (lista) => { entradas = lista; mia = lista.find((e) => e.uid === u.uid) || null; if (!r2) { r2 = true; una(true); } else pintar(); }, (e) => { console.warn('[reto] entradas', e?.code || e); if (!r2) { r2 = true; una(false); } }),
+    ];
+    setTimeout(res, 5000);
+  });
+  if (fallo) await cargar();
+  pintar(true);
   return raiz;
 }
 
-export function destroy() { clearInterval(timer); timer = null; ejercicio?.destruir(); ejercicio = null; }
+function bajar() { bajas.forEach((b) => { try { b(); } catch { /* ya cerrado */ } }); bajas = []; }
+export function destroy() { bajar(); ejercicio?.destruir(); ejercicio = null; }
 export const conservarAlCambiarIdioma = true;
