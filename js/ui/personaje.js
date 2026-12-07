@@ -7,31 +7,30 @@
  *
  * Lienzo 200 × 240. Anclas: cabeza centro (100, 96) · coronilla y = 46 · ojos (76, 98) y (124, 98) · cuerpo y = 120–222.
  */
-import { mascota3dEl, hayMascota3D, zonaDeAccesorio3D } from './mascota3d.js';
 import { h } from '../core/utils.js';
 import { t } from '../i18n/index.js';
 
 export const ESPECIES = {
-  zorro: { get nombre() { return t('especie.zorro'); }, gratis: true, a: '#E2813A', b: '#9C4A17', v: '#FFF1DE', o: '#3B2314', n: '#1A223A' },
-  panda: { get nombre() { return t('especie.panda'); }, gratis: true, a: '#F4F4F2', b: '#C9CCD2', v: '#FFFFFF', o: '#2B2F3A', n: '#2B2F3A' },
-  perro: { get nombre() { return t('especie.perro'); }, gratis: true, a: '#C99A62', b: '#8A5A2B', v: '#FFF1DC', o: '#7A4521', n: '#1A223A' },
-  oso: { get nombre() { return t('especie.oso'); }, gratis: true, a: '#8A5B3A', b: '#4E3019', v: '#F1D5B0', o: '#5E3A1E', n: '#1A223A' },
-  tigre: { get nombre() { return t('especie.tigre'); }, gratis: true, a: '#E8913A', b: '#B35A12', v: '#FFFFFF', o: '#3B2314', n: '#E86A8A' },
-  rana: { get nombre() { return t('especie.rana'); }, gratis: true, a: '#6FBF4A', b: '#2F7A2C', v: '#E9FFC9', o: '#2E7D32', n: '#1F5E26' },
-  cerdito: { get nombre() { return t('especie.cerdito'); }, gratis: true, a: '#F2B3BE', b: '#D98A9B', v: '#FFE3EC', o: '#E8789C', n: '#C2476F' },
-  mono: { get nombre() { return t('especie.mono'); }, gratis: true, a: '#8B5E3C', b: '#51321C', v: '#F6D9B8', o: '#F6D9B8', n: '#3B2314' },
-  koala: { get nombre() { return t('especie.koala'); }, gratis: true, a: '#A7ADB8', b: '#6B7280', v: '#F4F5FA', o: '#E9EBF3', n: '#2B2F3A' },
-  elefante: { get nombre() { return t('especie.elefante'); }, gratis: true, a: '#9AA3B2', b: '#5F6878', v: '#DDE6F7', o: '#F2B6C8', n: '#5E6E99' },
-  jirafa: { get nombre() { return t('especie.jirafa'); }, gratis: true, a: '#E8B450', b: '#B87A1E', v: '#FFF3CF', o: '#B8681B', n: '#7A3E12' },
-  pollito: { get nombre() { return t('especie.pollito'); }, gratis: true, a: '#F7D547', b: '#D9A514', v: '#FFF6B8', o: '#FF9F1C', n: '#FF9F1C' },
-  gato: { get nombre() { return t('especie.gato'); }, a: '#9AA2B3', b: '#5A6376', v: '#EEF1FA', o: '#FF9FB5', n: '#E86A8A' },
-  conejo: { get nombre() { return t('especie.conejo'); }, a: '#EDE6DC', b: '#BDB0A0', v: '#FFFFFF', o: '#FFB3CF', n: '#E86A8A' },
-  dragon: { get nombre() { return t('especie.dragon'); }, a: '#4FBF8A', b: '#1B7A56', v: '#E8FFD9', o: '#FFE9A8', n: '#0F6B4D' },
+  zorro: { get nombre() { return t('especie.zorro'); }, gratis: true, a: '#FFA24D', b: '#E8641B', v: '#FFF1DE', o: '#3B2314', n: '#2B1A3A' },
+  panda: { get nombre() { return t('especie.panda'); }, gratis: true, a: '#FFFFFF', b: '#DADCE8', v: '#FFFFFF', o: '#2B2B3A', n: '#2B2B3A' },
+  perro: { get nombre() { return t('especie.perro'); }, gratis: true, a: '#E2B27A', b: '#B97A3E', v: '#FFF1DC', o: '#7A4521', n: '#2B1A3A' },
+  oso: { get nombre() { return t('especie.oso'); }, gratis: true, a: '#B98458', b: '#80532F', v: '#F1D5B0', o: '#5E3A1E', n: '#2B1A3A' },
+  tigre: { get nombre() { return t('especie.tigre'); }, gratis: true, a: '#FFB347', b: '#E8801B', v: '#FFFFFF', o: '#3B2314', n: '#E86A8A' },
+  rana: { get nombre() { return t('especie.rana'); }, gratis: true, a: '#8FE36B', b: '#3FA83A', v: '#E9FFC9', o: '#2E7D32', n: '#1F5E26' },
+  cerdito: { get nombre() { return t('especie.cerdito'); }, gratis: true, a: '#FFC4D6', b: '#F58FB0', v: '#FFE3EC', o: '#E8789C', n: '#C2476F' },
+  mono: { get nombre() { return t('especie.mono'); }, gratis: true, a: '#B07A4F', b: '#7A4B28', v: '#F6D9B8', o: '#F6D9B8', n: '#3B2314' },
+  koala: { get nombre() { return t('especie.koala'); }, gratis: true, a: '#C9CFDD', b: '#8D96AE', v: '#F4F5FA', o: '#E9EBF3', n: '#2B2B3A' },
+  elefante: { get nombre() { return t('especie.elefante'); }, gratis: true, a: '#B8C7E6', b: '#7F93BF', v: '#DDE6F7', o: '#F2B6C8', n: '#5E6E99' },
+  jirafa: { get nombre() { return t('especie.jirafa'); }, gratis: true, a: '#FFD86B', b: '#F0A726', v: '#FFF3CF', o: '#B8681B', n: '#7A3E12' },
+  pollito: { get nombre() { return t('especie.pollito'); }, gratis: true, a: '#FFE96B', b: '#F5C21B', v: '#FFF6B8', o: '#FF9F1C', n: '#FF9F1C' },
+  gato: { get nombre() { return t('especie.gato'); }, a: '#B7C3E0', b: '#7B89B5', v: '#EEF1FA', o: '#FF9FB5', n: '#E86A8A' },
+  conejo: { get nombre() { return t('especie.conejo'); }, a: '#F6E9FF', b: '#CDB4F0', v: '#FFFFFF', o: '#FFB3CF', n: '#E86A8A' },
+  dragon: { get nombre() { return t('especie.dragon'); }, a: '#6FE3B5', b: '#1FA67A', v: '#E8FFD9', o: '#FFE9A8', n: '#0F6B4D' },
   robot: { get nombre() { return t('especie.robot'); }, a: '#E8EEFF', b: '#8FA0D6', v: '#C9D4F5', o: '#4FC3F0', n: '#2B3A7A' },
-  buho: { get nombre() { return t('especie.buho'); }, a: '#A57A52', b: '#5F3E22', v: '#F6E3C5', o: '#FFB02E', n: '#FF9F1C' },
-  pinguino: { get nombre() { return t('especie.pinguino'); }, a: '#2F3A66', b: '#121A3A', v: '#FFFFFF', o: '#FF9F1C', n: '#FF9F1C' },
-  leon: { get nombre() { return t('especie.leon'); }, a: '#E2A24E', b: '#A8661B', v: '#FFF0D2', o: '#C26A1B', n: '#7A3E12' },
-  unicornio: { get nombre() { return t('especie.unicornio'); }, a: '#FFFFFF', b: '#D6E1FF', v: '#FFFFFF', o: '#FF8FD0', n: '#E86A8A' },
+  buho: { get nombre() { return t('especie.buho'); }, a: '#C99A6B', b: '#7A5130', v: '#F6E3C5', o: '#FFB02E', n: '#FF9F1C' },
+  pinguino: { get nombre() { return t('especie.pinguino'); }, a: '#4A5BA8', b: '#1E2A5E', v: '#FFFFFF', o: '#FF9F1C', n: '#FF9F1C' },
+  leon: { get nombre() { return t('especie.leon'); }, a: '#FFC463', b: '#E3902B', v: '#FFF0D2', o: '#C26A1B', n: '#7A3E12' },
+  unicornio: { get nombre() { return t('especie.unicornio'); }, a: '#FFFFFF', b: '#E3D6FF', v: '#FFFFFF', o: '#FF8FD0', n: '#E86A8A' },
 };
 export const ESPECIE_POR_EMOJI = { '🦊': 'zorro', '🐼': 'panda', '🐯': 'tigre', '🦁': 'leon', '🦄': 'unicornio', '🐲': 'dragon', '🦖': 'dragon', '🤖': 'robot', '🦉': 'buho', '🐧': 'pinguino',
   '🐱': 'gato', '🐰': 'conejo', '🐺': 'zorro', '🦝': 'zorro', '🐶': 'perro', '🐻': 'oso', '🐨': 'koala', '🐸': 'rana', '🐷': 'cerdito', '🐵': 'mono', '🐘': 'elefante', '🦒': 'jirafa', '🐤': 'pollito', '🐔': 'pollito', '🐦': 'buho', '🦅': 'buho', '🦆': 'pinguino' };
@@ -49,9 +48,10 @@ const cuerpo = (id, p) => `
   <ellipse cx="100" cy="184" rx="27" ry="33" fill="${p.v}" opacity=".95"/>
   <ellipse cx="55" cy="168" rx="11" ry="21" transform="rotate(16 55 168)" fill="url(#${id}a)"/><ellipse cx="145" cy="168" rx="11" ry="21" transform="rotate(-16 145 168)" fill="url(#${id}a)"/>`;
 const cabeza = (id) => `<ellipse cx="100" cy="96" rx="58" ry="50" fill="url(#${id}a)"/><ellipse cx="76" cy="66" rx="24" ry="9" fill="#fff" opacity=".28" transform="rotate(-22 76 66)"/>`;
-const ojo = (x) => `<ellipse cx="${x}" cy="98" rx="11.5" ry="12.5" fill="#120B06"/><circle cx="${x}" cy="99" r="8.4" fill="#8A5A2B"/><circle cx="${x}" cy="99" r="8.4" fill="none" stroke="#3A2410" stroke-width="2"/><path d="M${x - 6} 104Q${x} 110 ${x + 6} 104" fill="none" stroke="#E0A867" stroke-width="1.6" opacity=".55"/><circle cx="${x}" cy="99" r="4.2" fill="#05070D"/><circle cx="${x - 3.6}" cy="94.6" r="3.2" fill="#fff" opacity=".95"/><circle cx="${x + 4}" cy="103.4" r="1.4" fill="#fff" opacity=".7"/><path d="M${x - 11} 93Q${x} 83 ${x + 11} 93" fill="none" stroke="#000" stroke-width="2.2" opacity=".28" stroke-linecap="round"/>`;
-const ojos = (extra = '') => `<g class="pj-ojos">${ojo(76)}${ojo(124)}${extra}</g>`;
-const mejillas = '';
+const ojos = (extra = '') => `
+  <ellipse cx="76" cy="98" rx="10" ry="12.5" fill="${OJO}"/><ellipse cx="124" cy="98" rx="10" ry="12.5" fill="${OJO}"/>
+  <circle cx="72.5" cy="93" r="4.2" fill="#fff"/><circle cx="120.5" cy="93" r="4.2" fill="#fff"/><circle cx="80" cy="103" r="2" fill="#fff" opacity=".8"/><circle cx="128" cy="103" r="2" fill="#fff" opacity=".8"/>${extra}`;
+const mejillas = `<ellipse cx="58" cy="118" rx="9" ry="6" fill="#FF8FA8" opacity=".55"/><ellipse cx="142" cy="118" rx="9" ry="6" fill="#FF8FA8" opacity=".55"/>`;
 const sonrisa = (c = OJO) => `<path d="M91 121Q100 130 109 121" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
 
 /* ── Cada especie: lo que va detrás, las orejas y la cara ── */
@@ -191,11 +191,10 @@ const ACC = {
   '🌈': { zona: 'espalda', svg: () => ['#FF5C7A', '#FFA24D', '#FFD04A', '#3DDBB0', '#4FC3F0', '#8A70FA'].map((c, i) => `<path d="M${14 + i * 7} 196A${86 - i * 7} ${86 - i * 7} 0 0 1 ${186 - i * 7} 196" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`).join('') },
 };
 
-export const zonaDeAccesorio = (emoji) => zonaDeAccesorio3D(emoji) || ACC[emoji]?.zona || null;
+export const zonaDeAccesorio = (emoji) => ACC[emoji]?.zona || null;
 
 export function personajeSVG(especie = 'zorro', { acc = [], tam = 200, cabeza: soloCabeza = false, clase = '' } = {}) {
   const sp = ESPECIES[especie] ? especie : 'zorro', p = ESPECIES[sp], id = `pj${++n}`;
-  if (hayMascota3D(sp)) return mascota3dEl(sp, { acc, tam, cabeza: soloCabeza, clase, nombre: p.nombre });
   const e = ESP[sp](id, p);
   const puestos = { cabeza: null, cara: null, cuello: null, espalda: null };
   for (const em of acc) { const z = ACC[em]?.zona; if (z) puestos[z] = em; }
@@ -207,7 +206,6 @@ export function personajeSVG(especie = 'zorro', { acc = [], tam = 200, cabeza: s
     <linearGradient id="${id}g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#2358D6"/></linearGradient>
     <linearGradient id="${id}g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#F2A900"/></linearGradient>
     <linearGradient id="CAPA${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5C7A"/><stop offset="1" stop-color="#B3243F"/></linearGradient>
-    <filter id="${id}l" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".75" specularExponent="24" lighting-color="#fff" result="sp"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="luz"/><feTurbulence type="fractalNoise" baseFrequency=".35 .09" numOctaves="3" seed="4" result="rn"/><feColorMatrix in="rn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.7 .38" result="rn2"/><feComposite in="rn2" in2="SourceAlpha" operator="in" result="pelo"/><feMerge><feMergeNode in="luz"/><feMergeNode in="pelo"/></feMerge></filter>
     <filter id="${id}s" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
   const arte = `${puestos.espalda ? dib(puestos.espalda).replace('url(#CAPA)', `url(#CAPA${id})`) : ''}
     ${e.atras}
@@ -217,6 +215,6 @@ export function personajeSVG(especie = 'zorro', { acc = [], tam = 200, cabeza: s
   const vb = soloCabeza ? '24 6 152 148' : '0 0 200 240';
   const alto = soloCabeza ? tam * (148 / 152) : tam * 1.2;
   const el = h('span', { class: `pj3d pj3d--${sp} ${clase}`, role: 'img', 'aria-label': `Mascota ${p.nombre}` });
-  el.innerHTML = `<svg viewBox="${vb}" width="${tam}" height="${alto}" focusable="false" aria-hidden="true">${defs}${soloCabeza ? '' : `<ellipse cx="100" cy="228" rx="56" ry="7" fill="#140B4A" opacity=".3" filter="url(#${id}s)"/>`}<g${tam >= 48 ? ` filter="url(#${id}l)"` : ''}>${arte}</g></svg>`;
+  el.innerHTML = `<svg viewBox="${vb}" width="${tam}" height="${alto}" focusable="false" aria-hidden="true">${defs}${soloCabeza ? '' : `<ellipse cx="100" cy="228" rx="56" ry="7" fill="#140B4A" opacity=".3" filter="url(#${id}s)"/>`}${arte}</svg>`;
   return el;
 }

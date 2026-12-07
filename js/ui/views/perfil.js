@@ -11,7 +11,7 @@ import { sincronizarPrefs } from '../sync-prefs.js';
 import { segmentado, interruptor, seccion, campo } from '../componentes.js';
 import { confirmar, toast } from '../overlay.js';
 import { mascota } from '../art.js';
-import { avatar, FONDOS_AVATAR } from '../avatar.js';
+import { avatar, EMOJIS_AVATAR, FONDOS_AVATAR } from '../avatar.js';
 import { ESPECIES, EMOJI_ESPECIE, personajeSVG } from '../personaje.js';
 import { textoVersion, forzarActualizacion } from '../../core/version.js';
 import { fotoPerfil } from '../imagen.js';
@@ -52,8 +52,17 @@ export async function render() {
   };
   const refrescarMarcas = () => {
     const av = state.user.avatar || {};
+    emojis.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.emoji === (av.emoji || '🦊') && (!av.mascota || EMOJI_ESPECIE[av.mascota] === av.emoji))));
     mascotas.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(av.mascota === b.dataset.especie)));
   };
+  // Elegir un animal: quita la mascota dibujada (que tiene prioridad) para que se vea el elegido
+  const elegirEmoji = async (e) => {
+    // Si hay una mascota dibujada GRATIS de ese animal, se usa dibujada; si no, queda el emoji
+    const dibujada = Object.keys(ESPECIES).find((k) => ESPECIES[k].gratis && EMOJI_ESPECIE[k] === e) || null;
+    await guardarAvatar({ avatar: { ...(state.user.avatar || {}), emoji: e, mascota: dibujada } }); refrescarMarcas();
+  };
+  const emojis = h('div', { class: 'rejilla-avatares rejilla-avatares--larga', role: 'group', 'aria-label': t('perfil.animalAria') },
+    EMOJIS_AVATAR.map((e) => h('button', { type: 'button', class: 'opcion-avatar', dataset: { emoji: e }, 'aria-pressed': 'false', 'aria-label': t('perfil.avatarAria', { e }), onclick: () => elegirEmoji(e) }, e)));
   const libres = Object.entries(ESPECIES).filter(([, v]) => v.gratis);
   const mascotas = h('div', { class: 'rejilla-avatares', role: 'group', 'aria-label': t('perfil.mascotasAria') },
     libres.map(([k, v]) => h('button', { type: 'button', class: 'opcion-avatar opcion-mascota', dataset: { especie: k }, 'aria-pressed': 'false', 'aria-label': t('perfil.mascotaAria', { n: v.nombre }),
@@ -100,7 +109,7 @@ export async function render() {
 
   const seccionAvatar = seccion(t('perfil.miAvatar'),
     h('div', { class: 'avatar-editor' }, vista, h('div', { class: 'pila' }, apodo.nodo, bloqueFoto)),
-    h('strong', {}, t('perfil.miMascota')), mascotas, h('strong', {}, t('perfil.colorFondo')), fondos);
+    h('strong', {}, t('perfil.miMascota')), mascotas, h('strong', {}, t('perfil.otroAnimal')), emojis, h('strong', {}, t('perfil.colorFondo')), fondos);
 
   const cabecera = h('section', { class: 'card card--hero perfil__cab' },
     h('div', { class: 'perfil__avatar', 'aria-hidden': 'true' }, avatar(u, { tam: 'xl' })),

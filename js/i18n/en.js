@@ -197,8 +197,7 @@ export default {
   "entrar.punto1": "150+ lessons",
   "entrar.punto2": "No ads",
   "entrar.punto3": "Works offline",
-  "entrar.eyebrow": "Secure sign-in",
-  "entrar.bienvenido": "Welcome",
+  "entrar.bienvenido": "Welcome to {nombre}",
   "entrar.elige": "Choose how you want to sign in.",
   "entrar.privacidadCorta": "We only store what is needed for your progress. No ads or trackers.",
   // ── Dedos y teclado ──
@@ -586,7 +585,6 @@ export default {
   "zona.cabeza": "On the head",
   "zona.cara": "On the face",
   "zona.cuello": "On the neck",
-  "zona.boca": "On the mouth",
   "zona.espalda": "Behind you",
   "zona.izquierda": "Left side",
   "zona.derecha": "Right side",

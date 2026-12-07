@@ -19,13 +19,9 @@ const DECO = {
   '🌍': S('<path d="M30 90H70L62 80H38z" fill="#8A5A34"/><rect x="47" y="70" width="6" height="12" fill="#8A5A34"/><circle cx="50" cy="42" r="30" fill="#4FC3F0"/><path d="M34 28C42 24 48 32 44 40C40 46 32 44 30 38z" fill="#3DBE7A"/><path d="M56 36C66 34 74 42 70 52C64 60 54 54 56 46z" fill="#3DBE7A"/><path d="M40 56C46 54 50 60 46 66C42 66 38 62 40 56z" fill="#3DBE7A"/><path d="M26 34Q30 22 44 16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/><path d="M20 40Q22 70 56 76" fill="none" stroke="#B8B8C8" stroke-width="2"/>'),
 };
 
-/** Piezas nuevas en imagen 3D (assets/deco). Clave = emoji del artículo en la tienda. */
-const IMG = { '🟣': 'alfombra', '🏐': 'pelota', '🎸': 'guitarra', '🐠': 'pecera', '🗺️': 'mapa', '🎼': 'teclado', '✨': 'luces', '🏅': 'medallero', '🌟': 'estrellas', '🎈': 'globos', '🌵': 'suculenta', '🤖': 'robot' };
-
 /** SVG de la decoración (o el emoji si no hay dibujo). */
 export function decoSVG(emoji, clase = '') {
   const el = h('span', { class: `deco3d ${clase}`, 'aria-hidden': 'true' });
-  if (IMG[emoji]) el.append(h('img', { src: `assets/deco/${IMG[emoji]}.webp`, alt: '', decoding: 'async', loading: 'lazy', draggable: 'false' }));
-  else if (DECO[emoji]) el.innerHTML = DECO[emoji]; else el.textContent = emoji;
+  if (DECO[emoji]) el.innerHTML = DECO[emoji]; else el.textContent = emoji;
   return el;
 }

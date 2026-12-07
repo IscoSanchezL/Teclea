@@ -146,19 +146,13 @@ html[data-theme="dark"]:not([data-estilo="staff"])[data-tema-color="neon"]     {
 .cuarto[data-escena="arcade"] .cuarto__piso { background: repeating-linear-gradient(90deg, rgba(0, 255, 240, .5) 0 .4%, transparent .4% 10%), repeating-linear-gradient(0deg, rgba(255, 0, 200, .45) 0 2%, transparent 2% 25%), linear-gradient(180deg, var(--piso1), var(--piso2)); }
 .cuarto[data-escena]:not([data-escena=""]) .cuarto__ventana { display: none; }
 /* Decoración por zonas */
-.cuarto__zona { position: absolute; display: flex; gap: 1cqw; z-index: 0; }
-.cuarto__deco { flex: 1 1 0; min-width: 0; max-width: 17cqw; line-height: 1; filter: drop-shadow(0 .8cqw .6cqw rgba(0, 0, 0, .35)); }
-.cuarto__deco .deco3d, .cuarto__deco svg { display: block; width: 100%; height: auto; }
-.cuarto__zona--izquierda, .cuarto__zona--derecha { bottom: 22%; width: 30%; align-items: flex-end; }
-.cuarto__zona--izquierda { left: 3%; justify-content: flex-start; } .cuarto__zona--derecha { right: 3%; justify-content: flex-end; }
-.cuarto__zona--pared { left: 31%; width: 28%; top: 10%; justify-content: center; align-items: flex-start; } .cuarto__zona--pared .cuarto__deco { max-width: 13cqw; }
-.cuarto__zona--techo { left: 62%; width: 34%; top: -2%; justify-content: space-around; align-items: flex-start; } .cuarto__zona--techo .cuarto__deco { max-width: 10cqw; animation: cuarto-cuelga 4s ease-in-out infinite; transform-origin: 50% 0; }
-.cuarto__zona--techo .cuarto__deco:nth-child(2) { animation-delay: -1.7s; }
-.cuarto__zona--estante { right: 4%; width: 28%; top: 21%; align-items: flex-end; justify-content: flex-end; } .cuarto__zona--estante .cuarto__deco { max-width: 10cqw; }
-.cuarto__zona--estante::after { content: ''; position: absolute; left: -4%; right: -4%; bottom: -5%; height: 1.2cqw; border-radius: 1cqw; background: linear-gradient(#C99A63, #8A6238); z-index: -1; }
+.cuarto__deco { position: absolute; line-height: 1; filter: drop-shadow(0 .8cqw .6cqw rgba(0, 0, 0, .35)); z-index: 0; }
+.cuarto__deco--izquierda { left: 4%; bottom: 22%; width: 19cqw; } .cuarto__deco--derecha { right: 4%; bottom: 22%; width: 19cqw; }
+.cuarto__deco--pared { left: 50%; top: 8%; width: 13cqw; transform: translateX(-50%); } .cuarto__deco--techo { left: 62%; top: -2%; width: 10cqw; animation: cuarto-cuelga 4s ease-in-out infinite; transform-origin: 50% 0; }
+.cuarto__deco--estante { right: 9%; top: 20%; width: 10cqw; } .cuarto__deco--estante::after { content: ''; position: absolute; left: -20%; right: -20%; bottom: -6%; height: 1.2cqw; border-radius: 1cqw; background: linear-gradient(#C99A63, #8A6238); z-index: -1; }
 @keyframes cuarto-cuelga { 50% { transform: rotate(5deg); } }
 /* Personaje (SVG) */
-.pj { position: absolute; left: 50%; bottom: -3%; width: 34cqw; margin-left: -17cqw; z-index: 1; animation: pj-respira 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.pj { position: absolute; left: 50%; bottom: 6%; width: 31cqw; margin-left: -15.5cqw; z-index: 1; animation: pj-respira 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
 .pj .pj3d, .pj svg { display: block; width: 100%; height: auto; }
 .pj3d { display: inline-block; line-height: 0; filter: drop-shadow(0 .6cqw .5cqw rgba(20, 10, 70, .25)); }
 @keyframes pj-respira { 50% { transform: scale(1.025, .975); } }
@@ -271,8 +265,3 @@ html[data-theme="dark"]:not([data-estilo="staff"])[data-tema-color="neon"]     {
 .frenesi .duelo__palabra .t--ok { color: #7CF5C8; }
 .frenesi .duelo__palabra .t--act { color: #fff; background: rgba(255,255,255,.2); border-bottom-color: #FFD04A; }
 .dl-niveles .filtro:disabled { opacity: .45; cursor: not-allowed; }
-.deco3d img { display: block; width: 100%; height: auto; filter: drop-shadow(0 .6cqw .5cqw rgba(0, 10, 40, .3)); pointer-events: none; }
-/* Las piezas en imagen 3D tienen formas muy distintas: se limita el alto de cada una según su zona para que no se amontonen */
-.cuarto__deco .deco3d { --hmax: 15cqw; }
-.cuarto__zona--pared .deco3d { --hmax: 10cqw; } .cuarto__zona--techo .deco3d { --hmax: 11cqw; } .cuarto__zona--estante .deco3d { --hmax: 8cqw; }
-.cuarto__deco .deco3d img { width: auto; max-width: 100%; max-height: var(--hmax); margin: 0 auto; }
