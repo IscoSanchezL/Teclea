@@ -71,8 +71,29 @@ export function cambiarPrefs(parche, { alGuardar } = {}) {
   alGuardar?.(prefs);
 }
 
-/** Alterna claro/oscuro rápido (botón de la barra superior). */
-export function alternarTema(alGuardar) {
-  const oscuroAhora = document.documentElement.dataset.theme === 'dark';
-  cambiarPrefs({ tema: oscuroAhora ? 'claro' : 'oscuro' }, { alGuardar });
+/**
+ * Alterna claro/oscuro rápido (botón de la barra superior y paleta de comandos).
+ * Mejora progresiva: con View Transitions el tema nuevo aparece dentro de un círculo que crece desde
+ * el punto del clic; sin soporte o con "reducir movimiento" el cambio es inmediato.
+ */
+export function alternarTema(alGuardar, ev) {
+  const r = document.documentElement;
+  const aplicar = () => cambiarPrefs({ tema: r.dataset.theme === 'dark' ? 'claro' : 'oscuro' }, { alGuardar });
+  if (!document.startViewTransition || mqMovimiento.matches || r.dataset.motion === 'reducido') { aplicar(); return; }
+  const caja = ev?.currentTarget?.getBoundingClientRect?.();
+  const x = ev?.clientX || (caja ? caja.left + caja.width / 2 : innerWidth / 2);
+  const y = ev?.clientY || (caja ? caja.top + caja.height / 2 : innerHeight / 2);
+  // Radio hasta la esquina más lejana: el círculo siempre cubre toda la pantalla.
+  const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  r.classList.add('tema-vt');
+  const vt = document.startViewTransition(aplicar);
+  vt.updateCallbackDone?.catch(() => {});
+  vt.ready.then(() => {
+    r.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  }).catch(() => {});
+  const fin = () => r.classList.remove('tema-vt');
+  vt.finished.then(fin, fin);
 }

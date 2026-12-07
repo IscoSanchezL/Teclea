@@ -40,7 +40,27 @@ export function crearTeclado({ idioma = 'es-LA', manos = true } = {}) {
       (e.ini || []).map(([c, t, w, r]) => esp(c, t, w, r)), teclas, (e.fin || []).map(([c, t, w, r]) => esp(c, t, w, r)));
   });
   const filaEsp = h('div', { class: 'kv__fila kv__fila--4' }, ESPECIALES.fila4.map(([c, t, w]) => (c === 'Space' ? reg(tecla(c, '', w, { dedo: 'pulgar-izq' })) : esp(c, t, w, c.startsWith('Meta'))))); 
-  const teclado = h('div', { class: 'kv__teclado', 'aria-hidden': 'true' }, ...filas, filaEsp);
+  const fx = h('div', { class: 'kv__fx' });
+  const teclado = h('div', { class: 'kv__teclado', 'aria-hidden': 'true' }, h('div', { class: 'kv__luz' }), ...filas, filaEsp, fx);
+  const sinMov = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let racha = 0;
+  /** Efecto Teclea al teclear: onda + chispas del color del dedo y luz que sigue al tecleo. */
+  const efecto = (k) => {
+    let ox = 0, oy = 0; for (let e = k; e && e !== teclado; e = e.offsetParent) { ox += e.offsetLeft; oy += e.offsetTop; }
+    const x = ox + k.offsetWidth / 2, y = oy + k.offsetHeight / 2;
+    teclado.style.setProperty('--gx', `${x}px`); teclado.style.setProperty('--gy', `${y}px`);
+    teclado.classList.remove('kv__teclado--pulso'); void teclado.offsetWidth; teclado.classList.add('kv__teclado--pulso');
+    if (sinMov) return;
+    while (fx.childElementCount > 40) fx.firstChild.remove();
+    const col = getComputedStyle(k).getPropertyValue('--dedo') || '#3A08FF';
+    const nodos = [h('i', { class: 'kv__onda', style: { left: `${x}px`, top: `${y}px`, '--c': col } })];
+    const n = racha >= 20 ? 12 : racha >= 8 ? 9 : 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * .6, d = k.offsetWidth * (.7 + Math.random() * .9);
+      nodos.push(h('i', { class: 'kv__chispa', style: { left: `${x}px`, top: `${y}px`, '--c': col, '--dx': `${Math.cos(a) * d}px`, '--dy': `${Math.sin(a) * d - k.offsetHeight * .5}px`, '--s': String(.5 + Math.random() * .7) } }));
+    }
+    nodos.forEach((el) => { fx.append(el); setTimeout(() => el.remove(), 750); });
+  };
   const m = manos ? crearManos() : null;
   const ayuda = h('p', { class: 'kv__ayuda', 'aria-live': 'off' });
   const raiz = h('div', { class: 'kv', dataset: { modo: 'guiado' } }, teclado, m?.el, ayuda);
@@ -78,8 +98,13 @@ export function crearTeclado({ idioma = 'es-LA', manos = true } = {}) {
     /** Tras pulsar una tecla muerta (´ ¨) se pasa al segundo paso (la vocal). */
     avanzarPaso() { if (paso < pasos.length - 1) { paso++; this._pintarPaso(); } },
 
-    presionar(code, abajo) { mapa.get(code)?.classList.toggle('kv__k--presionada', abajo); },
+    presionar(code, abajo) {
+      const k = mapa.get(code); if (!k) return;
+      k.classList.toggle('kv__k--presionada', abajo);
+      if (abajo) { racha++; raiz.dataset.fuego = racha >= 20 ? '2' : racha >= 8 ? '1' : '0'; efecto(k); }
+    },
     error(code) {
+      racha = 0; raiz.dataset.fuego = '0';
       const k = mapa.get(code); if (!k) return;
       k.classList.remove('kv__k--mal'); void k.offsetWidth; k.classList.add('kv__k--mal');
       setTimeout(() => k.classList.remove('kv__k--mal'), 360);

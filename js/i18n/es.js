@@ -197,7 +197,8 @@ export default {
   "entrar.punto1": "150+ lecciones",
   "entrar.punto2": "Sin anuncios",
   "entrar.punto3": "Funciona sin internet",
-  "entrar.bienvenido": "Bienvenido a {nombre}",
+  "entrar.eyebrow": "Acceso seguro",
+  "entrar.bienvenido": "Te damos la bienvenida",
   "entrar.elige": "Elige cómo quieres entrar.",
   "entrar.privacidadCorta": "Solo guardamos lo necesario para tu progreso. Sin anuncios ni rastreadores.",
   // ── Dedos y teclado ──
@@ -585,6 +586,7 @@ export default {
   "zona.cabeza": "En la cabeza",
   "zona.cara": "En la cara",
   "zona.cuello": "En el cuello",
+  "zona.boca": "En la boca",
   "zona.espalda": "Detrás de ti",
   "zona.izquierda": "Lado izquierdo",
   "zona.derecha": "Lado derecho",

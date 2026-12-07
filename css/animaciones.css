@@ -66,6 +66,16 @@
 ::view-transition-new(vista) { animation: vt-entra .38s var(--suave) both; }
 ::view-transition-group(root) { animation-duration: 0s; }
 
+/* ── Cambio de tema: círculo que crece desde el clic (el tema nuevo queda por encima del viejo) ── */
+html.tema-vt::view-transition-old(root),
+html.tema-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.tema-vt::view-transition-old(root) { z-index: 1; }
+html.tema-vt::view-transition-new(root) { z-index: 2; }
+html.tema-vt .vista { view-transition-name: none; } /* si no, la vista iría aparte y no la cubriría el círculo */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
 .confeti { position: fixed; inset: 0; z-index: 2500; pointer-events: none; width: 100vw; height: 100vh; }
 
 /* ── Modo ligero (equipos modestos): sin desenfoques, cristal ni animaciones decorativas infinitas ── */

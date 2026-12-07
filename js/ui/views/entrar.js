@@ -12,7 +12,7 @@ import { listaPorClave } from '../../db/clases.js';
 import { campo } from '../componentes.js';
 import { icono } from '../icons.js';
 import { logo } from '../logo.js';
-import { hero3d } from '../hero3d.js';
+import { escenaAcceso } from '../escena-acceso.js';
 import { toast } from '../overlay.js';
 import { selectorIdioma } from '../idioma.js';
 import { lemaMarca } from '../../core/marca.js';
@@ -140,13 +140,13 @@ export async function render({ query }) {
 
   return h('section', { class: 'login' },
     h('div', { class: 'login__visual' },
-      h('a', { href: '#/', 'aria-label': t('entrar.volverPortada') }, logo()),
-      h('div', { class: 'login__escena' }, hero3d({ compacto: true })),
+      h('a', { class: 'login__logo', href: '#/', 'aria-label': t('entrar.volverPortada') }, logo({ grande: true })),
+      h('div', { class: 'login__escena' }, escenaAcceso()),
       h('div', {}, h('h2', {}, t('entrar.lema')), h('p', {}, lemaMarca()),
         h('ul', { class: 'login__lista' }, [t('entrar.punto1'), t('entrar.punto2'), t('entrar.punto3')].map((txt) => h('li', {}, icono('check', { tam: 16 }), txt))))),
     h('div', { class: 'login__panel' },
       h('div', { class: 'login__idioma' }, selectorIdioma()),
-      h('div', { class: 'login__form' }, h('h1', {}, t('entrar.bienvenido', { nombre: marca.nombre })), h('p', { class: 'login__sub' }, t('entrar.elige')), tabs),
+      h('div', { class: 'login__form' }, h('span', { class: 'eyebrow login__eyebrow' }, t('entrar.eyebrow')), h('h1', {}, t('entrar.bienvenido', { nombre: marca.nombre })), h('p', { class: 'login__sub' }, t('entrar.elige')), tabs),
       panelCodigo, panelGoogle, panelDocente,
       h('div', { class: 'login__form' }, bloqueConsent, mensaje, demo, h('p', { class: 'suave pequeno' }, t('entrar.privacidadCorta')), versionApp)));
 }

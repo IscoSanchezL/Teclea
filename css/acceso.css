@@ -1,0 +1,143 @@
+/* ============================================================
+   TECLEA · Pantalla de acceso (login) estilo ISKONEX
+   Logo con halo, brillo y chispas · teclado 3D de 5 filas que escribe solo
+   ============================================================ */
+
+/* ── Logo: dos versiones; el CSS elige según el fondo ── */
+.logo__oficial--claro { display: none; }
+[data-theme="dark"] .logo__oficial--oscuro { display: none; }
+[data-theme="dark"] .logo__oficial--claro { display: block; }
+[data-theme="dark"] .logo--icono .logo__oficial { filter: drop-shadow(0 0 8px rgba(58, 8, 255, .55)); }
+.login__visual .logo__oficial--oscuro { display: none; }
+.login__visual .logo__oficial--claro { display: block; }
+
+/* ── Logo grande de la entrada: halo que pulsa, brillo que lo recorre y chispas ── */
+.login__logo { display: block; width: fit-content; max-width: 100%; text-decoration: none; }
+.logo--grande { position: relative; display: inline-block; isolation: isolate; }
+.logo__oficial--grande {
+  height: auto; width: min(430px, 78vw);
+  filter: drop-shadow(0 0 20px rgba(58, 8, 255, .55)) drop-shadow(0 8px 22px rgba(31, 0, 100, .65));
+  animation: logo-entra 1.3s var(--suave) both, logo-flota 7s ease-in-out 1.3s infinite;
+}
+.logo--grande::after {   /* brillo diagonal limitado a la forma del logo */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url(../assets/marca/logo-teclea-claro.png) center / 100% 100% no-repeat;
+  mask: url(../assets/marca/logo-teclea-claro.png) center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .95) 50%, transparent 62%) -160% 0 / 260% 100% no-repeat;
+  mix-blend-mode: screen; animation: logo-brillo 3.8s ease-in-out 1.6s infinite;
+}
+.logo-efecto { position: absolute; inset: -45% -12%; z-index: -1; pointer-events: none; }
+.logo-efecto__halo {
+  position: absolute; inset: 14% 6%; border-radius: 50%; filter: blur(22px);
+  background: radial-gradient(closest-side, rgba(58, 8, 255, .6), rgba(72, 10, 251, .28) 55%, transparent 78%);
+  animation: logo-halo 3.8s ease-in-out infinite;
+}
+.logo-efecto__chispas i {
+  position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #AE9BFF;
+  box-shadow: 0 0 10px 2px rgba(58, 8, 255, .95); opacity: 0;
+  left: calc(8% + var(--i) * 16%); animation: chispa 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * .7s);
+}
+.logo-efecto__chispas i:nth-child(1) { top: 62%; } .logo-efecto__chispas i:nth-child(2) { top: 34%; }
+.logo-efecto__chispas i:nth-child(3) { top: 70%; } .logo-efecto__chispas i:nth-child(4) { top: 28%; }
+.logo-efecto__chispas i:nth-child(5) { top: 66%; } .logo-efecto__chispas i:nth-child(6) { top: 36%; }
+@keyframes logo-entra { from { opacity: 0; transform: translateY(16px) scale(.9); filter: blur(14px) drop-shadow(0 0 0 transparent); } }
+@keyframes logo-flota { 50% { transform: translateY(-5px); } }
+@keyframes logo-brillo { 0% { background-position: -160% 0; } 55%, 100% { background-position: 160% 0; } }
+@keyframes logo-halo { 50% { transform: scale(1.12); opacity: .7; } }
+@keyframes chispa { 0% { opacity: 0; transform: translateY(8px) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1); } }
+
+/* ── Panel izquierdo (marino con red de puntos y aurora) ── */
+html:root .login__visual {
+  background:
+    url(../assets/img/red-puntos.svg) center / cover no-repeat,
+    radial-gradient(70% 60% at 88% 0%, rgba(58, 8, 255, .34), transparent 62%),
+    radial-gradient(60% 60% at 0% 100%, rgba(72, 10, 251, .42), transparent 62%),
+    linear-gradient(150deg, #10042F, #1B074A 55%, #320B8F);
+}
+.login__visual::after {
+  content: ''; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+  background: conic-gradient(from 0deg at 70% 38%, transparent 0, rgba(58, 8, 255, .16) 12%, transparent 30%, rgba(72, 10, 251, .2) 55%, transparent 75%);
+  animation: aurora 26s linear infinite;
+}
+@keyframes aurora { to { transform: rotate(360deg); } }
+.login__visual h2 { font-weight: 800; font-stretch: 108%; }
+.login__lista .icono { color: var(--cielo); }
+@media (min-width: 900px) { .login__escena { display: block; flex: 1; min-height: 360px; } }
+
+/* ── Escena: pantalla + teclado 3D ── */
+.acc { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; animation: acc-entra .9s var(--suave) .3s both; }
+@keyframes acc-entra { from { opacity: 0; transform: translateY(18px); } }
+.acc__halo { position: absolute; left: 50%; top: 58%; width: 80%; aspect-ratio: 1.6; translate: -50% -50%; border-radius: 50%; filter: blur(40px); background: radial-gradient(closest-side, rgba(72, 10, 251, .5), transparent); animation: logo-halo 6s ease-in-out infinite; }
+.acc__pantalla {
+  position: relative; z-index: 2; width: min(100%, 520px); margin-inline: auto; border-radius: 14px;
+  background: rgba(15, 3, 44, .72); border: 1px solid rgba(58, 8, 255, .38);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .04) inset, 0 18px 50px -18px rgba(58, 8, 255, .5);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.acc__barra { display: flex; align-items: center; gap: .35rem; padding: .5rem .8rem; border-bottom: 1px solid rgba(159, 120, 255, .2); }
+.acc__barra i { width: .55rem; height: .55rem; border-radius: 50%; background: #492A95; }
+.acc__barra i:first-child { background: #3A08FF; }
+.acc__barra span { margin-left: .5rem; font: 700 .68rem var(--fuente-mono); letter-spacing: .14em; text-transform: uppercase; color: #AA8FF2; }
+.acc__linea { display: flex; align-items: center; gap: .6rem; min-height: 3.3rem; padding: .6rem 1rem; font: 600 clamp(1.05rem, 1.6vw, 1.45rem) var(--fuente-mono); color: #EFEAFF; }
+.acc__linea b { color: var(--cielo); }
+.acc__texto { white-space: pre; text-shadow: 0 0 14px rgba(58, 8, 255, .6); }
+.acc__cursor { width: .6rem; height: 1.3em; background: var(--cielo); border-radius: 2px; box-shadow: 0 0 12px rgba(58, 8, 255, .9); animation: cursor 1s steps(1) infinite; }
+@keyframes cursor { 50% { opacity: 0; } }
+
+.acc__escenario { position: relative; z-index: 1; perspective: 1300px; min-height: 270px; }
+.acc__plano {
+  transform: rotateX(54deg) rotateZ(-13deg) scale(1.02); transform-style: preserve-3d; transform-origin: 50% 40%;
+  width: min(100%, 580px); margin: 18px auto 0; padding: .7rem; border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+  border: 1px solid rgba(255, 255, 255, .24);
+  box-shadow: 28px 44px 60px rgba(12, 0, 40, .55), 0 0 60px rgba(58, 8, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.acc__fila { display: flex; gap: 5px; margin-bottom: 5px; }
+.acc__fila:last-child { margin-bottom: 0; }
+.acc__k.dedo-menique { --dedo: var(--dedo-menique); } .acc__k.dedo-anular { --dedo: var(--dedo-anular); }
+.acc__k.dedo-medio { --dedo: var(--dedo-medio); } .acc__k.dedo-indice { --dedo: var(--dedo-indice); } .acc__k.dedo-pulgar { --dedo: #A27FFF; }
+.acc__k {
+  --dedo: #784FFF; position: relative; flex: var(--w, 1) 1 0; min-width: 0; height: clamp(24px, 2.9vw, 36px); border-radius: 7px;
+  display: grid; place-items: center; font: 700 clamp(.5rem, .78vw, .74rem) var(--fuente-mono); color: #1B0A44;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--dedo) 55%, #fff), var(--dedo));
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--dedo) 52%, #000), 0 9px 12px rgba(16, 0, 50, .35);
+  transition: transform .12s, box-shadow .12s, filter .12s;
+}
+.acc__k--mod { --dedo: #593AA8; color: #E0D4FF; background: linear-gradient(160deg, #4B2F92, #3A2278); box-shadow: 0 5px 0 #25144F, 0 9px 12px rgba(16, 0, 50, .35); }
+.acc__k--on {
+  transform: translateY(4px) translateZ(6px); filter: brightness(1.28) saturate(1.2);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--dedo) 52%, #000), 0 0 22px 6px color-mix(in srgb, var(--dedo) 85%, transparent);
+}
+.acc__k--on::after { content: ''; position: absolute; inset: -2px; border-radius: 9px; border: 2px solid #fff; opacity: 0; animation: tecla-onda .45s ease-out; }
+@keyframes tecla-onda { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.55); } }
+
+/* Tarjetas de cristal flotantes */
+.acc__card, .acc__medalla { position: absolute; z-index: 3; animation: flotar 6s ease-in-out infinite; }
+.acc__card {
+  display: flex; flex-direction: column; gap: .15rem; padding: .6rem .85rem; border-radius: 14px; color: #fff;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07)); border: 1px solid rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 18px 40px rgba(19, 0, 60, .35);
+}
+.acc__card small { font: 700 .62rem var(--fuente-mono); letter-spacing: .12em; text-transform: uppercase; color: #D1BFFF; }
+.acc__card strong { font: 800 1.35rem var(--fuente-titulo); font-stretch: 108%; }
+.acc__card em { font-style: normal; font-size: .7rem; font-weight: 700; color: #D1BFFF; }
+.acc__card--ppm { left: 0; top: 4%; animation-delay: -1s; } .acc__card--ppm span { display: flex; align-items: baseline; }
+.acc__card--pre { right: -1%; top: -9%; align-items: center; animation-delay: -3s; }
+.acc__card--racha { left: 4%; bottom: 4%; flex-direction: row; align-items: center; gap: .45rem; animation-delay: -2s; }
+.acc__card--racha .icono { color: #FF8A5B; }
+.acc__medalla { right: 3%; bottom: 0; animation-delay: -4s; filter: drop-shadow(0 12px 18px rgba(19, 0, 60, .5)); }
+
+/* ── Panel derecho ── */
+.login__eyebrow { display: block; color: var(--enlace); margin-bottom: .1rem; }
+.login__panel { background: radial-gradient(50% 40% at 100% 0%, rgba(72, 10, 251, .08), transparent 70%), var(--superficie); }
+.login__panel h1 { font-weight: 800; font-stretch: 108%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo__oficial--grande, .logo--grande::after, .logo-efecto *, .acc, .acc__card, .acc__medalla, .acc__halo, .login__visual::after { animation: none !important; }
+  .logo-efecto__chispas { display: none; }
+}
+
+/* En la pantalla de acceso el logo y el idioma ya están en la escena: se quitan de la barra para no repetirlos */
+:root:has(.login) .topbar__marca { visibility: hidden; }
+.login__idioma { display: none; }
+@media (max-width: 899px) { :root:has(.login) .topbar__marca { visibility: visible; } .login__logo { display: none; } }

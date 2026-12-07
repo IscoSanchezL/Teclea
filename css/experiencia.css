@@ -1,0 +1,120 @@
+/* TECLEA · Capa "experiencia": fondo orgánico, profundidad, mascotas coleccionables y cuarto con luz.
+   Solo usa transform/opacity en animaciones (barato para PCs de colegio). */
+
+/* ── Fondo: manchas de luz orgánicas + curvas de nivel que flotan ── */
+body::before { display: none; }
+.fondo__malla, .blob { display: none; }
+.fondo::before, .fondo::after { content: ''; position: absolute; pointer-events: none; }
+.fondo::before {
+  inset: -20%; opacity: .9;
+  background:
+    radial-gradient(38% 34% at 12% 8%, rgba(58, 8, 255, .20), transparent 70%),
+    radial-gradient(34% 40% at 92% 18%, rgba(72, 10, 251, .18), transparent 70%),
+    radial-gradient(40% 36% at 70% 100%, rgba(63, 224, 232, .16), transparent 70%),
+    radial-gradient(30% 30% at 0% 85%, rgba(109, 59, 219, .14), transparent 70%);
+  animation: exp-deriva 26s ease-in-out infinite alternate;
+}
+.fondo::after {
+  inset: 0; opacity: .10; background: url(../assets/img/contornos.svg) center / cover no-repeat;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, transparent 85%); mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, transparent 85%);
+  animation: exp-contorno 40s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .fondo::before {
+  background:
+    radial-gradient(38% 34% at 12% 8%, rgba(58, 8, 255, .22), transparent 70%),
+    radial-gradient(34% 40% at 92% 18%, rgba(72, 10, 251, .26), transparent 70%),
+    radial-gradient(40% 36% at 70% 100%, rgba(63, 224, 232, .14), transparent 70%),
+    radial-gradient(30% 30% at 0% 85%, rgba(109, 59, 219, .24), transparent 70%);
+}
+[data-theme="dark"] .fondo::after { opacity: .16; }
+@keyframes exp-deriva { to { transform: translate3d(3%, 2%, 0) scale(1.06); } }
+@keyframes exp-contorno { to { transform: translate3d(-2%, 1.5%, 0) scale(1.05); } }
+
+/* ── Profundidad: tarjetas con forma de "hoja" (esquinas asimétricas) y luz superior ── */
+html:root { --hoja: 30px 12px 30px 12px; }
+html:root .card:not(.card--plana):not(.card--hero):not(.modal__card) {
+  border-radius: var(--hoja);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--superficie) 96%, #fff) 0%, var(--superficie) 55%, color-mix(in srgb, var(--superficie) 90%, var(--primario)) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 18px 40px -22px rgba(64, 10, 200, .35), 0 2px 6px rgba(43, 10, 120, .06);
+}
+html:root[data-theme="dark"] .card:not(.card--plana):not(.card--hero):not(.modal__card) {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 20px 44px -22px rgba(0, 0, 0, .7);
+}
+html:root[data-estilo] .card--hero { border-radius: 40px 14px 40px 14px; }
+html:root .juego-tarjeta { border-radius: 26px 10px 26px 10px; }
+
+/* ── Mascotas: luz que respira, parpadeo, flote ── */
+.pj-ojos { transform-box: fill-box; transform-origin: 50% 50%; animation: exp-parpadeo 5.2s infinite; }
+@keyframes exp-parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.08); } }
+.pj3d { transition: transform .35s var(--resorte); }
+.pj3d svg { overflow: visible; }
+
+/* ── Elegir mascota: tarjetas coleccionables holográficas ── */
+.mascotas { gap: .9rem; perspective: 900px; }
+html:root .mascotas__op {
+  position: relative; isolation: isolate; overflow: hidden; width: 7.4rem; padding: .9rem .5rem .6rem; gap: .35rem;
+  border-radius: 26px 10px 26px 10px; border: 1px solid rgba(171, 143, 255, .35); color: #EFEAFF;
+  background: radial-gradient(90% 70% at 50% 18%, rgba(58, 8, 255, .35), transparent 70%), linear-gradient(165deg, #270E66 0%, #190745 60%, #140636 100%);
+  box-shadow: 0 14px 28px -14px rgba(31, 5, 90, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .35s var(--resorte), box-shadow .3s, border-color .3s;
+}
+.mascotas__op::before { /* destello holográfico que barre la tarjeta */
+  content: ''; position: absolute; inset: -60%; z-index: -1; opacity: 0; transition: opacity .3s;
+  background: conic-gradient(from 0deg, transparent 0 20%, rgba(58, 8, 255, .55) 30%, rgba(180, 140, 255, .35) 40%, rgba(63, 224, 232, .5) 50%, transparent 60% 100%);
+  animation: exp-gira 6s linear infinite;
+}
+.mascotas__op::after { /* peana con luz */
+  content: ''; position: absolute; left: 50%; bottom: 1.5rem; width: 70%; height: .9rem; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(58, 8, 255, .75), transparent); filter: blur(3px); z-index: -1;
+}
+html:root .mascotas__op:hover { transform: translateY(-8px) rotateX(6deg) scale(1.05); background-color: transparent; }
+.mascotas__op:hover::before, .mascotas__op[aria-pressed="true"]::before { opacity: 1; }
+html:root .mascotas__op[aria-pressed="true"] { border-color: #805FFF; box-shadow: 0 0 0 2px rgba(58, 8, 255, .6), 0 0 34px -4px rgba(58, 8, 255, .75), 0 18px 30px -14px rgba(31, 5, 90, .9); }
+.mascotas__op .pj3d { animation: exp-flota 3.6s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(16, 0, 50, .5)); }
+.mascotas__op:nth-child(2n) .pj3d { animation-delay: -1.2s; } .mascotas__op:nth-child(3n) .pj3d { animation-delay: -2.2s; }
+.mascotas__op .pj3d { margin-bottom: .45rem; }
+.mascotas__tit { position: relative; z-index: 1; margin-top: .1rem !important; font-family: var(--fuente-mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: #CEBFFF; }
+@keyframes exp-gira { to { transform: rotate(360deg); } }
+@keyframes exp-flota { 50% { transform: translateY(-5px); } }
+
+/* ── Avatares y emojis: orbes con brillo ── */
+html:root .opcion-avatar {
+  position: relative; border-radius: 50%; border: 1px solid var(--borde);
+  background: radial-gradient(circle at 32% 24%, #fff 0%, color-mix(in srgb, var(--primario) 12%, var(--superficie)) 55%, color-mix(in srgb, var(--primario) 26%, var(--superficie)) 100%);
+  box-shadow: 0 8px 16px -8px rgba(64, 10, 200, .5), inset 0 -4px 8px rgba(64, 10, 200, .12);
+  transition: transform .3s var(--resorte), box-shadow .25s;
+}
+[data-theme="dark"] html:root .opcion-avatar, html:root[data-theme="dark"] .opcion-avatar { background: radial-gradient(circle at 32% 24%, #492B93 0%, #251156 60%, #1A0A40 100%); }
+html:root .opcion-avatar:hover { transform: translateY(-5px) scale(1.12); box-shadow: 0 14px 22px -10px rgba(72, 10, 251, .7), 0 0 0 3px rgba(58, 8, 255, .35); }
+html:root .opcion-avatar[aria-pressed="true"] { border-color: #3A08FF; box-shadow: 0 0 0 3px rgba(58, 8, 255, .55), 0 0 26px rgba(58, 8, 255, .6); }
+
+/* ── Mi cuarto: luz, partículas y suelo brillante ── */
+.cuarto { border-radius: 40px 14px 40px 14px; }
+.cuarto::before { /* haz de luz */
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: conic-gradient(from 200deg at 50% -10%, transparent 0 18%, rgba(255, 255, 255, .55) 24%, transparent 30% 44%, rgba(255, 255, 255, .35) 50%, transparent 56% 100%);
+  animation: exp-haz 9s ease-in-out infinite alternate;
+}
+.cuarto::after { /* motas flotando + viñeta */
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 70%, rgba(255, 255, 255, .9) 0 .35%, transparent .6%), radial-gradient(circle at 36% 40%, rgba(255, 255, 255, .8) 0 .3%, transparent .5%),
+    radial-gradient(circle at 62% 62%, rgba(255, 255, 255, .85) 0 .35%, transparent .6%), radial-gradient(circle at 82% 34%, rgba(255, 255, 255, .8) 0 .3%, transparent .5%),
+    radial-gradient(circle at 90% 78%, rgba(255, 255, 255, .7) 0 .3%, transparent .5%),
+    radial-gradient(120% 100% at 50% 40%, transparent 55%, rgba(22, 5, 60, .38) 100%);
+  animation: exp-motas 7s ease-in-out infinite alternate;
+}
+.cuarto__piso { box-shadow: inset 0 3cqw 4cqw -2cqw rgba(16, 0, 50, .35), inset 0 .5cqw 0 rgba(255, 255, 255, .45); }
+.cuarto__piso::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 60%); }
+.pj::before { /* charco de luz bajo la mascota */
+  content: ''; position: absolute; left: 50%; bottom: 3%; width: 150%; height: 24%; transform: translateX(-50%); z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(58, 8, 255, .25) 55%, transparent); filter: blur(4px);
+}
+@keyframes exp-haz { to { transform: translateX(4%) rotate(2deg); opacity: .7; } }
+@keyframes exp-motas { to { transform: translateY(-2.5%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fondo::before, .fondo::after, .pj-ojos, .mascotas__op::before, .mascotas__op .pj3d, .cuarto::before, .cuarto::after { animation: none; }
+}
+
+html:root .mascotas__op { padding-bottom: .7rem; }

@@ -36,7 +36,7 @@ function botonTema() {
   return h('button', {
     class: 'btn btn--icono btn--suave', type: 'button',
     'aria-label': oscuro ? t('nav.cambiarClaro') : t('nav.cambiarOscuro'),
-    onclick: () => alternarTema(sincronizarPrefs),
+    onclick: (ev) => alternarTema(sincronizarPrefs, ev),
   }, icono(oscuro ? 'sun' : 'moon', { tam: 22 }));
 }
 
