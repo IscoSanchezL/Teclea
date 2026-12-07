@@ -10,7 +10,7 @@
  *  data-estilo   ludico | medio | pro  (según el grado: 2°–3° / 4°–5° / 6°)
  */
 import { state, setState, PREFS_POR_DEFECTO } from '../core/state.js';
-import { almacen } from '../core/utils.js';
+import { almacen, movimientoReducido } from '../core/utils.js';
 
 const CLAVE = 'teclea:prefs';
 const mqOscuro = window.matchMedia('(prefers-color-scheme: dark)');
@@ -71,8 +71,31 @@ export function cambiarPrefs(parche, { alGuardar } = {}) {
   alGuardar?.(prefs);
 }
 
-/** Alterna claro/oscuro rápido (botón de la barra superior). */
-export function alternarTema(alGuardar) {
+/**
+ * Alterna claro/oscuro rápido (botón de la barra superior o paleta de comandos).
+ * Mejora progresiva: con View Transitions el tema nuevo aparece dentro de un círculo que crece desde
+ * el punto del clic hasta cubrir la pantalla; sin soporte o con «reducir movimiento», cambia al instante.
+ */
+export function alternarTema(alGuardar, ev) {
   const oscuroAhora = document.documentElement.dataset.theme === 'dark';
-  cambiarPrefs({ tema: oscuroAhora ? 'claro' : 'oscuro' }, { alGuardar });
+  const aplicar = () => cambiarPrefs({ tema: oscuroAhora ? 'claro' : 'oscuro' }, { alGuardar });
+  if (!document.startViewTransition || movimientoReducido() || mqMovimiento.matches) { aplicar(); return; }
+  const r = document.documentElement;
+  // Origen del círculo: el clic; si viene del teclado o de la paleta, el centro del botón de tema (o de la pantalla)
+  const btn = document.querySelector('[data-boton-tema]');
+  const c = btn?.getBoundingClientRect();
+  const x = ev?.clientX || (c ? c.left + c.width / 2 : innerWidth / 2);
+  const y = ev?.clientY || (c ? c.top + c.height / 2 : innerHeight / 2);
+  // Radio hasta la esquina más lejana: el círculo siempre cubre toda la pantalla
+  const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  r.classList.add('tema-vt');
+  const vt = document.startViewTransition(aplicar);
+  const quitar = () => r.classList.remove('tema-vt');
+  vt.updateCallbackDone?.catch(() => {});
+  vt.ready.then(() => {
+    r.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+  }).catch(() => {});
+  vt.finished.then(quitar, quitar);
 }

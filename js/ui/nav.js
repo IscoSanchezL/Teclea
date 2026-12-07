@@ -34,9 +34,9 @@ function enlace({ ruta, item }, clase) {
 function botonTema() {
   const oscuro = document.documentElement.dataset.theme === 'dark';
   return h('button', {
-    class: 'btn btn--icono btn--suave', type: 'button',
+    class: 'btn btn--icono btn--suave', type: 'button', dataset: { botonTema: '' },
     'aria-label': oscuro ? t('nav.cambiarClaro') : t('nav.cambiarOscuro'),
-    onclick: () => alternarTema(sincronizarPrefs),
+    onclick: (ev) => alternarTema(sincronizarPrefs, ev),
   }, icono(oscuro ? 'sun' : 'moon', { tam: 22 }));
 }
 
