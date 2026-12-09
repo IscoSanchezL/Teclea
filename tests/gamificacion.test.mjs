@@ -95,10 +95,10 @@ t('avatar con accesorio y fondo; tema en prefs', u2.avatar.accesorios.includes('
   t('comprar y poner mascota, decoración, escena y accesorio pasa las reglas', ok, msg);
   await env.withSecurityRulesDisabled((ctx) => fs.updateDoc(fs.doc(ctx.firestore(), 'users/est1'), { monedas: 65 })); // deja el estado listo para las pruebas siguientes
   const uc = await store.leer('users/est1');
-  t('cuarto: mascota, escena y decoración guardadas', uc.avatar.mascota === 'gato' && uc.avatar.cuarto?.escena === 'espacio' && uc.avatar.cuarto?.deco?.izquierda === '🪴');
+  t('cuarto: mascota, escena y decoración guardadas', uc.avatar.mascota === 'gato' && uc.avatar.cuarto?.escena === 'espacio' && [].concat(uc.avatar.cuarto?.deco?.izquierda).includes('🪴'));
   t('un accesorio por zona: la corona reemplaza a la gorra (misma zona: cabeza)', uc.avatar.accesorios.includes('👑') && !uc.avatar.accesorios.includes('🧢'));
   const inv = await store.consultar('inventory', { donde: [['uid', '==', 'est1']] });
-  t('solo una decoración puesta en el lado izquierdo', inv.filter((x) => x.equipado && ['deco-sofa', 'deco-planta'].includes(x.itemId)).length === 1);
+  t('varias decoraciones juntas en el lado izquierdo', inv.filter((x) => x.equipado && ['deco-sofa', 'deco-planta'].includes(x.itemId)).length === 2);
 }
 const protector = shop.find((x) => x.id === 'protector-racha');
 await T.comprar(state.user, protector);

@@ -45,9 +45,9 @@ export async function comprar(user, item) {
 }
 
 /** Grupo de exclusión: en cada grupo solo cabe un artículo puesto (un accesorio por zona, una pieza por lugar del cuarto…). */
-const grupoDe = (it) => (['accesorio', 'deco'].includes(it.categoria) ? `${it.categoria}:${it.slot || ''}` : it.categoria);
+const grupoDe = (it) => (it.categoria === 'accesorio' ? `accesorio:${it.slot || ''}` : it.categoria === 'deco' ? `deco:${it.id}` : it.categoria);  // la decoración no se excluye: caben varias piezas por zona
 
-/** Equipa o desequipa. Fondo, marco, tema, escena y mascota son únicos; accesorios y decoración, uno por zona. */
+/** Equipa o desequipa. Fondo, marco, tema, escena y mascota son únicos; los accesorios, uno por zona; la decoración del cuarto se puede combinar. */
 export async function equipar(user, item, activar = true) {
   const lista = await cargarInventario(user.uid);
   const registro = lista.find((x) => x.itemId === item.id);
@@ -71,7 +71,11 @@ export async function equipar(user, item, activar = true) {
   }
   if (item.categoria === 'escena') cuarto.escena = activar ? item.escena : null;
   if (item.categoria === 'mascota') avatar.mascota = activar ? item.especie : 'zorro';
-  if (item.categoria === 'deco') { if (activar) cuarto.deco[item.slot] = item.emoji; else delete cuarto.deco[item.slot]; }
+  if (item.categoria === 'deco') {
+    const hay = [].concat(cuarto.deco[item.slot] || []).filter((e) => e !== item.emoji);   // admite el formato antiguo (un solo emoji)
+    if (activar) hay.push(item.emoji);
+    if (hay.length) cuarto.deco[item.slot] = hay; else delete cuarto.deco[item.slot];
+  }
   if (['escena', 'deco'].includes(item.categoria)) avatar.cuarto = cuarto;
   if (activar) for (const x of mismos) { ops.push({ tipo: 'update', ruta: `inventory/${x.id}`, datos: { equipado: false } }); x.equipado = false; }
   ops.push({ tipo: 'update', ruta: `inventory/${registro.id}`, datos: { equipado: activar } });
